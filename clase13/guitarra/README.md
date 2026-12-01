@@ -171,4 +171,4 @@ La aplicación queda disponible en `http://localhost:5173`.
 
 **Wilberth Guillén Aguilar**
 Estudiante de Ingeniería del Software, UTN Sede San Carlos
-[@WGuillenDev](https://github.com/WGuillenDev)
+[@wirobi](https://github.com/wirobi)

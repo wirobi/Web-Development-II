@@ -186,4 +186,4 @@ El uso de la aplicación paso a paso está en el [manual de usuario](docs/manual
 
 **Wilberth Guillén Aguilar**
 Estudiante de Ingeniería del Software, UTN Sede San Carlos
-[@WGuillenDev](https://github.com/WGuillenDev)
+[@wirobi](https://github.com/wirobi)

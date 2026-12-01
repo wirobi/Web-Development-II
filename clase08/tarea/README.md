@@ -139,4 +139,4 @@ El sitio queda disponible en `http://localhost:3000`. Para desarrollo con recarg
 
 **Wilberth Guillén Aguilar**
 Estudiante de Ingeniería del Software, UTN Sede San Carlos
-[@WGuillenDev](https://github.com/WGuillenDev)
+[@wirobi](https://github.com/wirobi)

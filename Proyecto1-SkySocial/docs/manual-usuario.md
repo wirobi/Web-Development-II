@@ -276,5 +276,5 @@ JSONPlaceholder entrega texto de relleno en pseudolatín. SkySocial usa de la AP
 ---
 
 <p align="center">
-  <strong>SkySocial v1</strong> · Desarrollado por <a href="https://github.com/WGuillenDev">WGuillenDev</a>
+  <strong>SkySocial v1</strong> · Desarrollado por <a href="https://github.com/wirobi">wirobi</a>
 </p>

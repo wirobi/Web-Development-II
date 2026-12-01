@@ -7,7 +7,7 @@
  \/  \/\____/\____/   \___/ \___/ 
 ```
 
-# 🌐 Portafolio Web II | WGuillenDev
+# 🌐 Portafolio Web II | wirobi
 
 > Portafolio académico del curso **Programación en Ambiente Web II (ISW-621)**
 > Ingeniería del Software · Universidad Técnica Nacional, Sede San Carlos
@@ -16,7 +16,7 @@
 
 ## 📖 Sobre este portafolio
 
-Este repositorio reúne las prácticas, laboratorios, investigaciones y proyectos desarrollados durante el curso **Programación en Ambiente Web II**, curso de 6 créditos, nivel VI de la carrera. Es la continuación de [Portafolio Web I](https://github.com/WGuillenDev/Portafolio-ISW-521).
+Este repositorio reúne las prácticas, laboratorios, investigaciones y proyectos desarrollados durante el curso **Programación en Ambiente Web II**, curso de 6 créditos, nivel VI de la carrera. Es la continuación de [Portafolio Web I](https://github.com/wirobi/Portafolio-ISW-521).
 
 El curso busca desarrollar la habilidad para construir servicios web con lenguajes del lado del servidor, aplicando modelos de persistencia, patrones de arquitectura y diseño, y técnicas de seguridad, cubriendo desde los fundamentos de los marcos de trabajo (frameworks) hasta la configuración y publicación de servicios web en su entorno de ejecución.
 
@@ -64,7 +64,7 @@ Consolidar mis habilidades como desarrollador Junior, aplicando buenas práctica
 
 **Wilberth Guillén Aguilar**
 Estudiante de Ingeniería del Software — UTN, Sede San Carlos
-[@WGuillenDev](https://github.com/WGuillenDev)
+[@wirobi](https://github.com/wirobi)
 
 ---
 

@@ -126,4 +126,4 @@ Portadas de ejemplo de [Open Library](https://openlibrary.org/).
 
 **Wilberth Guillén Aguilar**
 Estudiante de Ingeniería del Software, UTN Sede San Carlos
-[@WGuillenDev](https://github.com/WGuillenDev)
+[@wirobi](https://github.com/wirobi)
