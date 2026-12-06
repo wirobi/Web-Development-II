@@ -1,0 +1,1 @@
+-- Esquema de GlobalNews. Se completa en la Etapa 2 (base de datos).

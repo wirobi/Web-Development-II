@@ -1,0 +1,31 @@
+# Dependencias y compilados
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Archivos subidos por los usuarios en desarrollo
+backend/uploads/
+
+# Planificación y contexto privado
+plans/
+CLAUDE.local.md
+
+# Enunciado y rúbrica del curso
+Proyecto Final-Noticias*.pdf
+
+# Entrega comprimida
+ProyectoFinal-*.zip
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
