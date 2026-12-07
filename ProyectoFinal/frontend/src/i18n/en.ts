@@ -94,7 +94,7 @@ export const en: Record<Key, string> = {
   'home.hero_title': 'The world, told by category',
   'home.hero_text': 'Search by title, content or keywords and discover where each story happened.',
   'home.search_label': 'Search news',
-  'home.search_placeholder': 'Search news, for example: energy',
+  'home.search_placeholder': 'E.g.: energy, economy',
   'home.search_btn': 'Search',
   'home.breaking': 'Breaking',
   'home.no_news': 'There are no published news yet.',

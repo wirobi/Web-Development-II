@@ -92,7 +92,7 @@ export const es = {
   'home.hero_title': 'El mundo, contado por categoría',
   'home.hero_text': 'Busca por título, contenido o palabras clave y descubre dónde ocurrió cada noticia.',
   'home.search_label': 'Buscar noticias',
-  'home.search_placeholder': 'Buscar noticias, por ejemplo: energía',
+  'home.search_placeholder': 'Ej.: energía, economía',
   'home.search_btn': 'Buscar',
   'home.breaking': 'Último minuto',
   'home.no_news': 'Aún no hay noticias publicadas.',
