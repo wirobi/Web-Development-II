@@ -2,7 +2,7 @@ import { Pool, type PoolClient, type QueryResult, type QueryResultRow } from 'pg
 import { env } from './env.js';
 
 const cloudUrl = env.DATABASE_URL ? new URL(env.DATABASE_URL) : null;
-// La URL puede venir con sslmode=require. verify-full exige verificar también el servidor.
+// verify-full valida también el certificado del servidor.
 cloudUrl?.searchParams.set('sslmode', 'verify-full');
 export const pool = cloudUrl
   ? new Pool({ connectionString: cloudUrl.href, max: 5, connectionTimeoutMillis: 8000, enableChannelBinding: true })
@@ -14,7 +14,7 @@ export const pool = cloudUrl
       password: env.DB_PASSWORD,
     });
 
-// Sin este listener, la caída de una conexión inactiva emitiría un error no manejado y detendría el proceso.
+// Sin este listener, un error en una conexión inactiva detendría el proceso.
 pool.on('error', (error) => {
   console.error('Error en una conexión inactiva de PostgreSQL:', error.message);
 });
@@ -41,7 +41,7 @@ export async function withTransaction<T>(work: (client: PoolClient) => Promise<T
     client.release();
     return result;
   } catch (error) {
-    // Si el ROLLBACK también falla, la conexión está rota: se descarta del pool y se conserva el error original.
+    // Si el ROLLBACK falla, la conexión se descarta y se conserva el error original.
     try {
       await client.query('ROLLBACK');
       client.release();

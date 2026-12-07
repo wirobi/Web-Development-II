@@ -21,7 +21,7 @@ export interface NewsFilters {
   limit: number;
 }
 
-// Escapa los comodines de LIKE para que % y _ se busquen como texto literal.
+// Escapa los comodines de LIKE.
 const toPattern = (text: string) => `%${text.replace(/[\\%_]/g, '\\$&')}%`;
 
 export function listNews(filters: NewsFilters): Promise<News[]> {
@@ -52,15 +52,15 @@ export async function findNewsById(id: number): Promise<News | null> {
 export interface NewsInput {
   title: string;
   content: string;
-  imageUrl: string | null;
+  imageUrl: string;
   categoryId: number;
-  latitude: number | null;
-  longitude: number | null;
+  latitude: number;
+  longitude: number;
   locationName: string | null;
   keywords: string[];
 }
 
-// El DO UPDATE permite recuperar con RETURNING los identificadores de las palabras que ya existían.
+// DO UPDATE en vez de DO NOTHING para que RETURNING incluya las palabras existentes.
 async function saveKeywords(client: PoolClient, newsId: number, keywords: string[]): Promise<void> {
   await client.query('DELETE FROM news_keywords WHERE news_id = $1', [newsId]);
   if (keywords.length === 0) return;

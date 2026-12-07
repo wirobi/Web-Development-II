@@ -12,7 +12,7 @@ export const listSavedNews = (userId: number) =>
     [userId],
   );
 
-// El bloqueo por lector impide que dos solicitudes superen el cupo al comprobarlo en paralelo.
+// El bloqueo por lector evita superar el cupo con solicitudes en paralelo.
 export function saveNewsForUser(userId: number, newsId: number): Promise<void> {
   return withTransaction(async (client) => {
     const { rows: plan } = await client.query<{ maxSaved: number | null; planName: string | null }>(
@@ -31,7 +31,7 @@ export function saveNewsForUser(userId: number, newsId: number): Promise<void> {
     if (news.length === 0) throw new HttpError(404, 'La noticia no existe');
 
     const { rows: already } = await client.query('SELECT 1 FROM saved_news WHERE user_id = $1 AND news_id = $2', [userId, newsId]);
-    // Un reintento de guardado sigue siendo válido aunque el lector ya alcanzó el cupo.
+    // Repetir un guardado no cuenta contra el cupo.
     if (already.length > 0) return;
 
     if (current.maxSaved !== null) {

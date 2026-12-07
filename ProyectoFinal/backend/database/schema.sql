@@ -1,5 +1,5 @@
 -- Solo para desarrollo. El reinicio descarta los datos existentes.
-DROP TABLE IF EXISTS login_rate_limits, saved_news, payments, ads, ad_packages, news_keywords, keywords,
+DROP TABLE IF EXISTS login_rate_limits, subscription_payments, saved_news, payments, ads, ad_packages, news_keywords, keywords,
                      news, categories, users, subscription_plans, roles CASCADE;
 
 CREATE TABLE roles (
@@ -31,8 +31,8 @@ CREATE TABLE users (
   email         VARCHAR(150) NOT NULL UNIQUE,
   password_hash VARCHAR(100) NOT NULL,
   role_id       INTEGER NOT NULL REFERENCES roles(id) ON DELETE RESTRICT,
+  -- Solo el lector tiene plan.
   plan_id       INTEGER REFERENCES subscription_plans(id) ON DELETE SET NULL,
-  -- Idioma de la interfaz elegido por la persona al registrarse. Las noticias se publican en una sola versión.
   language      VARCHAR(2) NOT NULL DEFAULT 'es' CHECK (language IN ('es', 'en')),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -114,13 +114,24 @@ CREATE INDEX idx_ads_status ON ads(status);
 CREATE INDEX idx_ads_advertiser ON ads(advertiser_id);
 CREATE INDEX idx_ads_package ON ads(package_id);
 
--- El pago simulado conserva solo los cuatro dígitos necesarios para identificarlo en la interfaz.
 CREATE TABLE payments (
   id        INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   ad_id     INTEGER NOT NULL UNIQUE REFERENCES ads(id) ON DELETE CASCADE,
   amount    NUMERIC(10, 2) NOT NULL CHECK (amount > 0),
   card_last4 CHAR(4) NOT NULL CHECK (card_last4 ~ '^[0-9]{4}$'),
   status    VARCHAR(20) NOT NULL DEFAULT 'aprobado'
-            CHECK (status IN ('aprobado', 'rechazado')),
+            CHECK (status IN ('aprobado', 'rechazado', 'reembolsado')),
   paid_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Se registran al crear la cuenta y al subir de plan.
+CREATE TABLE subscription_payments (
+  id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  plan_id    INTEGER NOT NULL REFERENCES subscription_plans(id) ON DELETE RESTRICT,
+  amount     NUMERIC(10, 2) NOT NULL CHECK (amount > 0),
+  card_last4 CHAR(4) NOT NULL CHECK (card_last4 ~ '^[0-9]{4}$'),
+  paid_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_subscription_payments_user ON subscription_payments(user_id, paid_at DESC);

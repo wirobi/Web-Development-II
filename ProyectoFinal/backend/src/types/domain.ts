@@ -30,6 +30,16 @@ export interface Plan {
   adFree: boolean;
 }
 
+export interface SubscriptionPayment {
+  id: number;
+  planName: string;
+  amount: number;
+  cardLast4: string;
+  paidAt: Date;
+}
+
+export type PaymentStatus = 'aprobado' | 'rechazado' | 'reembolsado';
+
 export interface Category {
   id: number;
   name: string;
@@ -42,14 +52,14 @@ export interface News {
   id: number;
   title: string;
   content: string;
-  imageUrl: string | null;
+  imageUrl: string;
   categoryId: number;
   categoryName: string;
   categorySlug: string;
   authorId: number;
   authorName: string;
-  latitude: number | null;
-  longitude: number | null;
+  latitude: number;
+  longitude: number;
   locationName: string | null;
   keywords: string[];
   createdAt: Date;
@@ -80,6 +90,7 @@ export interface Ad {
   createdAt: Date;
   amount: number | null;
   cardLast4: string | null;
+  paymentStatus: PaymentStatus | null;
 }
 
 export type PublicAd = Pick<Ad, 'id' | 'advertiserName' | 'type' | 'title' | 'content' | 'imageUrl'>;

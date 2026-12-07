@@ -7,7 +7,7 @@ const coordinate = (min: number, max: number, label: string) =>
     .min(min, `${label} fuera de rango`)
     .max(max, `${label} fuera de rango`);
 
-// La deduplicación evita que el alta masiva intente actualizar dos veces la misma palabra clave.
+// Sin duplicados: ON CONFLICT no puede actualizar dos veces la misma fila.
 const keywords = z
   .array(z.string().trim().toLowerCase().min(1).max(60, 'Cada palabra clave admite 60 caracteres'))
   .max(10, 'Máximo 10 palabras clave')

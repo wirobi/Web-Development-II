@@ -30,7 +30,7 @@ try {
     "INSERT INTO users (name, email, password_hash, role_id) SELECT 'Administración GlobalNews', $1, $2, id FROM roles WHERE name = 'admin'",
     [DEMO_ADMIN_EMAIL.trim().toLowerCase(), await hash(DEMO_ADMIN_PASSWORD, 10)],
   );
-  await client.query(await sql('seed-demo.sql'));
+  await client.query(await sql('seed_demo.sql'));
   await client.query('COMMIT');
   console.log('Base de demostración inicializada con datos ficticios y una cuenta administrativa privada.');
 } catch (error) {

@@ -1,6 +1,5 @@
 import type { Request } from 'express';
-
-export type Lang = 'es' | 'en';
+import type { Language } from '../types/domain.js';
 
 const EN: Record<string, string> = {
   'Datos de entrada inválidos': 'Invalid input data',
@@ -31,6 +30,7 @@ const EN: Record<string, string> = {
   'Usa el formato MM/AA': 'Use the MM/YY format',
   'La tarjeta está vencida': 'The card has expired',
   'El CVV debe tener 3 dígitos': 'The CVV must have 3 digits',
+  'Ingresa los datos de la tarjeta para pagar el plan': 'Enter your card details to pay for the plan',
   'Elige un paquete': 'Choose a package',
   'Elige un tipo de contenido válido': 'Choose a valid content type',
   'El título debe tener al menos 3 caracteres': 'The title must be at least 3 characters long',
@@ -55,11 +55,15 @@ const EN: Record<string, string> = {
   'Cada palabra clave admite 60 caracteres': 'Each keyword allows up to 60 characters',
   'Máximo 10 palabras clave': 'Maximum 10 keywords',
   'Elige una categoría': 'Choose a category',
-  'Indica latitud y longitud juntas, o ninguna': 'Provide both latitude and longitude, or neither',
   'El nombre debe incluir letras o números': 'The name must include letters or numbers',
 };
 
 const EN_PATTERNS: [RegExp, (...groups: string[]) => string][] = [
+  [/^Tienes (\d+) noticias? guardadas? y el plan (.+) (?:no permite guardar noticias|permite (\d+))\. Quita las que sobren antes de cambiar\.$/, (count, plan, limit) => {
+    const capacity = limit ? `allows up to ${limit} saved articles` : 'does not allow saving articles';
+    return `You have ${count} saved ${count === '1' ? 'article' : 'articles'} and the ${plan} plan ${capacity}. Remove the extra saved articles before switching.`;
+  }],
+  [/^Ya tienes el plan (.+)$/, (plan) => `You already have the ${plan} plan`],
   [/^Máximo (\d+) caracteres$/, (max) => `Maximum ${max} characters`],
   [/^Ruta no encontrada: (.+)$/, (route) => `Route not found: ${route}`],
   [/^El plan (.+) no incluye guardar noticias\. Mejora a Pro o Max\.$/, (plan) => `The ${plan} plan does not include saving news. Upgrade to Pro or Max.`],
@@ -69,7 +73,7 @@ const EN_PATTERNS: [RegExp, (...groups: string[]) => string][] = [
   [/^La (latitud|longitud) fuera de rango$/, (axis) => `${axis === 'latitud' ? 'Latitude' : 'Longitude'} is out of range`],
 ];
 
-export function translate(message: string, lang: Lang): string {
+export function translate(message: string, lang: Language): string {
   if (lang === 'es') return message;
   const exact = EN[message];
   if (exact) return exact;
@@ -80,7 +84,7 @@ export function translate(message: string, lang: Lang): string {
   return message;
 }
 
-export function langOf(req: Request): Lang {
+export function langOf(req: Request): Language {
   const header = req.header('accept-language') ?? '';
   for (const part of header.split(',')) {
     const code = part.trim().slice(0, 2).toLowerCase();

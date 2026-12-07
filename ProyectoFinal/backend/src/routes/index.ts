@@ -4,7 +4,7 @@ import { authRoutes } from './authRoutes.js';
 import { categoryRoutes } from './categoryRoutes.js';
 import { newsRoutes } from './newsRoutes.js';
 import { planRoutes } from './planRoutes.js';
-import { savedRoutes } from './savedRoutes.js';
+import { savedNewsRoutes } from './savedNewsRoutes.js';
 
 export const apiRouter = Router();
 
@@ -15,6 +15,6 @@ apiRouter.use('/auth', authRoutes);
 apiRouter.use('/plans', planRoutes);
 apiRouter.use('/categories', categoryRoutes);
 apiRouter.use('/news', newsRoutes);
-apiRouter.use('/saved', savedRoutes);
+apiRouter.use('/saved', savedNewsRoutes);
 apiRouter.use('/ad-packages', adPackageRoutes);
 apiRouter.use('/ads', adRoutes);

@@ -24,12 +24,12 @@ INSERT INTO categories (name, slug, description) VALUES
 INSERT INTO users (name, email, password_hash, role_id, plan_id)
 SELECT v.name, v.email, '$2b$10$wdR6vG1BhY0sSl8WRfIAQenw3d.BK4WA3TT5BUPhTROP4MxJ61egm', r.id, p.id
 FROM (VALUES
-  ('Administrador GlobalNews', 'admin@globalnews.com', 'admin', 'Max'),
-  ('Ana Anunciante', 'anunciante@globalnews.com', 'publicitario', 'Pro'),
+  ('Administrador GlobalNews', 'admin@globalnews.com', 'admin', NULL),
+  ('Ana Anunciante', 'anunciante@globalnews.com', 'publicitario', NULL),
   ('Carlos Lector', 'lector@globalnews.com', 'cliente', 'Free')
 ) AS v(name, email, role_name, plan_name)
 JOIN roles r ON r.name = v.role_name
-JOIN subscription_plans p ON p.name = v.plan_name;
+LEFT JOIN subscription_plans p ON p.name = v.plan_name;
 
 CREATE TEMP TABLE seed_news (
   title TEXT, content TEXT, image_url TEXT, category_slug TEXT,

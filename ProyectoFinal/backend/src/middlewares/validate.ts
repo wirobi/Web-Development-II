@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { langOf } from '../i18n/messages.js';
 import { HttpError } from '../utils/httpError.js';
 
-// El idioma inglés se pasa en cada safeParse: cambiar z.config por petición lo compartiría entre validaciones simultáneas.
+// z.config es global: el inglés se pasa en cada safeParse para no mezclar peticiones.
 z.config(z.locales.es());
 const englishDefaults = z.locales.en().localeError;
 
@@ -39,7 +39,7 @@ export const validate =
       return;
     }
 
-    // Express 5 expone req.query mediante un getter. Redefinirlo permite entregar los valores convertidos por Zod.
+    // Express 5 expone req.query como getter: se redefine para entregar los valores de Zod.
     for (const part of PARTS) {
       if (part in parsed) {
         Object.defineProperty(req, part, { value: parsed[part], writable: true, configurable: true, enumerable: true });

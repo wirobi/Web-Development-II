@@ -4,7 +4,6 @@ import type { Server } from 'node:http';
 import { after, before, describe, test } from 'node:test';
 import 'dotenv/config';
 
-// Las pruebas escriben en la base: se niegan a correr fuera de una base de pruebas.
 if (process.env['DATABASE_URL'] || !process.env['DB_NAME']?.endsWith('_test')) {
   console.error('Define DB_NAME con una base terminada en _test y deja DATABASE_URL sin definir.');
   process.exit(1);
@@ -12,7 +11,7 @@ if (process.env['DATABASE_URL'] || !process.env['DB_NAME']?.endsWith('_test')) {
 
 const { app } = await import('../src/app.js');
 const { pool } = await import('../src/config/db.js');
-const { LOGIN_LIMIT } = await import('../src/models/loginRateModel.js');
+const { LOGIN_LIMIT } = await import('../src/models/loginRateLimitModel.js');
 
 import type { AdPackage, Category, News, Plan, User } from '../src/types/domain.js';
 
@@ -55,6 +54,7 @@ const reader = new Session();
 const advertiser = new Session();
 const anonymous = new Session();
 const plans: Record<string, number> = {};
+const card = { holder: 'Ana Prueba', number: '4111 1111 1111 1111', expiry: '12/30', cvv: '123' };
 let categoryId = 0;
 let newsId = 0;
 
@@ -114,11 +114,27 @@ describe('Autenticación y planes', () => {
     for (const field of ['name', 'email', 'password', 'role']) assert.ok(res.data.error.details[field], field);
   });
 
+  test('un plan de pago exige tarjeta y no crea la cuenta sin ella', async () => {
+    const email = `sinpago${run}@prueba.com`;
+    const res = await anonymous.call('POST', '/auth/register', { name: 'Sin Pago', email, password: 'Clave1234', role: 'cliente', planId: plans['Pro'] });
+    assert.equal(res.status, 400);
+    assert.ok(res.data.error.details['card']);
+    const expired = await anonymous.call('POST', '/auth/register', {
+      name: 'Sin Pago', email, password: 'Clave1234', role: 'cliente', planId: plans['Pro'], card: { ...card, expiry: '01/20' },
+    });
+    assert.deepEqual(expired.data.error.details['card.expiry'], ['La tarjeta está vencida']);
+    const { rows } = await pool.query('SELECT 1 FROM users WHERE email = $1', [email]);
+    assert.equal(rows.length, 0);
+    assert.equal((await anonymous.call('POST', '/auth/register', { name: 'Sin Plan', email, password: 'Clave1234', role: 'cliente' })).status, 400);
+  });
+
   test('registro correcto crea la sesión en una cookie httpOnly y no devuelve el hash', async () => {
-    const res = await reader.call<{ user: User }>('POST', '/auth/register', {
-      name: 'Lectora Prueba', email: `lectora${run}@prueba.com`, password: 'Clave1234', role: 'cliente', planId: plans['Pro'],
+    const res = await reader.call<{ user: User; payment: { amount: number; cardLast4: string; planName: string } }>('POST', '/auth/register', {
+      name: 'Lectora Prueba', email: `lectora${run}@prueba.com`, password: 'Clave1234', role: 'cliente', planId: plans['Pro'], card,
     });
     assert.equal(res.status, 201);
+    assert.deepEqual([res.data.payment.planName, res.data.payment.amount, res.data.payment.cardLast4], ['Pro', 4.99, '1111']);
+    assert.equal(JSON.stringify(res.data).includes('4111111111111111'), false);
     assert.match(res.setCookie ?? '', /HttpOnly/i);
     assert.equal(res.data.user.role, 'cliente');
     assert.equal(res.data.user.language, 'es');
@@ -268,21 +284,52 @@ describe('Noticias guardadas según el plan', () => {
     assert.equal((await reader.call('PUT', '/saved/999999')).status, 404);
   });
 
+  test('el lector cambia su plan; no baja a uno donde no caben sus guardadas (409)', async () => {
+    assert.equal((await anonymous.call('PATCH', '/auth/plan', { planId: plans['Max'] })).status, 401);
+    assert.equal((await admin.call('PATCH', '/auth/plan', { planId: plans['Max'] })).status, 403);
+    assert.equal((await reader.call('PATCH', '/auth/plan', { planId: 999999 })).status, 400);
+    assert.equal((await reader.call('PATCH', '/auth/plan', { planId: plans['Free'] })).status, 409);
+    const conflict = await reader.call('PATCH', '/auth/plan', { planId: plans['Free'] }, { 'Accept-Language': 'en' });
+    assert.equal(conflict.status, 409);
+    assert.match(conflict.data.error.message, /You have 1 saved article and the Free plan does not allow saving articles/);
+    const { translate } = await import('../src/i18n/messages.js');
+    assert.match(
+      translate('Tienes 11 noticias guardadas y el plan Pro permite 10. Quita las que sobren antes de cambiar.', 'en'),
+      /You have 11 saved articles and the Pro plan allows up to 10 saved articles/,
+    );
+
+    const unpaid = await reader.call('PATCH', '/auth/plan', { planId: plans['Max'] });
+    assert.equal(unpaid.status, 400);
+    assert.ok(unpaid.data.error.details['card']);
+    const up = await reader.call<{ user: User; payment: { amount: number } }>('PATCH', '/auth/plan', { planId: plans['Max'], card });
+    assert.equal(up.status, 200);
+    assert.equal(up.data.user.planName, 'Max');
+    assert.equal(up.data.payment.amount, 9.99);
+    assert.equal((await reader.call('PATCH', '/auth/plan', { planId: plans['Max'], card })).status, 409);
+    const down = await reader.call<{ user: User; payment: null }>('PATCH', '/auth/plan', { planId: plans['Pro'] });
+    assert.equal(down.data.user.planName, 'Pro');
+    assert.equal(down.data.payment, null);
+
+    const history = await reader.call<{ payments: { planName: string }[] }>('GET', '/auth/payments');
+    assert.deepEqual(history.data.payments.map((p) => p.planName), ['Max', 'Pro']);
+    assert.equal((await admin.call('GET', '/auth/payments')).status, 403);
+  });
+
   test('solo los lectores usan la lista de guardadas', async () => {
     assert.equal((await admin.call('GET', '/saved')).status, 403);
   });
 });
 
 describe('Pauta publicitaria', () => {
-  const card = { holder: 'Ana Prueba', number: '4111 1111 1111 1111', expiry: '12/30', cvv: '123' };
   let packageId = 0;
   let adId = 0;
 
   test('registro como anunciante y catálogo de paquetes', async () => {
     const res = await advertiser.call('POST', '/auth/register', {
-      name: 'Anunciante Prueba', email: `anunciante${run}@prueba.com`, password: 'Clave1234', role: 'publicitario', planId: plans['Free'],
+      name: 'Anunciante Prueba', email: `anunciante${run}@prueba.com`, password: 'Clave1234', role: 'publicitario', planId: plans['Max'],
     });
     assert.equal(res.status, 201);
+    assert.equal((res.data as unknown as { user: User }).user.planId, null);
     const packages = await anonymous.call<{ packages: AdPackage[] }>('GET', '/ad-packages');
     assert.ok(packages.data.packages.length > 0);
     packageId = packages.data.packages[0]!.id;
@@ -332,10 +379,18 @@ describe('Pauta publicitaria', () => {
     assert.equal((await admin.call('PATCH', `/ads/${adId}/review`, { status: 'aprobada' })).status, 200);
     const approved = await anonymous.call<{ ads: AdRef[] }>('GET', '/ads/approved');
     assert.ok(approved.data.ads.some((a) => a.id === adId));
-    // La portada es pública: no debe exponer datos del pago ni del anunciante.
     for (const field of ['cardLast4', 'amount', 'advertiserId']) assert.equal(JSON.stringify(approved.data).includes(field), false, field);
     assert.equal((await admin.call('PATCH', `/ads/${adId}/review`, { status: 'rechazada' })).status, 409);
     assert.equal((await admin.call('PATCH', '/ads/999999/review', { status: 'aprobada' })).status, 404);
+  });
+
+  test('al rechazar una pauta su pago queda reembolsado', async () => {
+    const created = await advertiser.call<{ ad: { id: number } }>('POST', '/ads', {
+      packageId, type: 'anuncio', title: `Rechazo ${run}`, content: 'Contenido de una pauta que se rechaza', card,
+    });
+    const id = created.data.ad.id;
+    const res = await admin.call<{ ad: { status: string; paymentStatus: string } }>('PATCH', `/ads/${id}/review`, { status: 'rechazada' });
+    assert.deepEqual([res.data.ad.status, res.data.ad.paymentStatus], ['rechazada', 'reembolsado']);
   });
 });
 

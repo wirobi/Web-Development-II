@@ -11,7 +11,7 @@ interface ErrorBody {
 const hasType = (err: unknown): err is { type: string } =>
   typeof err === 'object' && err !== null && 'type' in err && typeof err.type === 'string';
 
-// Traduce códigos SQLSTATE de PostgreSQL a errores HTTP sin exponer el detalle interno.
+// Traduce códigos SQLSTATE de PostgreSQL a errores HTTP.
 const fromDatabase = (err: DatabaseError): HttpError | null => {
   switch (err.code) {
     case '23505':
@@ -41,7 +41,7 @@ const normalize = (err: unknown): HttpError | null => {
 };
 
 export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) => {
-  // Con la respuesta ya iniciada solo se puede delegar en el manejador por defecto de Express.
+  // Con la respuesta iniciada, Express exige delegar en su manejador por defecto.
   if (res.headersSent) {
     next(err);
     return;

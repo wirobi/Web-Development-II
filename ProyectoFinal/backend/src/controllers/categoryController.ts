@@ -3,8 +3,8 @@ import { createCategory, deleteCategory, findCategoryById, listCategories, updat
 import type { CategoryBody } from '../validators/categoryValidators.js';
 import { HttpError } from '../utils/httpError.js';
 import { slugify } from '../utils/slugify.js';
+import { idParam } from '../utils/request.js';
 
-// El slug se usa en el filtro de la portada: un nombre sin letras ni números lo dejaría vacío.
 function toInput(body: CategoryBody) {
   const slug = slugify(body.name);
   if (!slug) throw new HttpError(400, 'El nombre debe incluir letras o números');
@@ -21,13 +21,13 @@ export async function postCategory(req: Request, res: Response): Promise<void> {
 }
 
 export async function putCategory(req: Request, res: Response): Promise<void> {
-  const id = Number(req.params['id']);
+  const id = idParam(req);
   if (!(await updateCategory(id, toInput(req.body)))) throw new HttpError(404, 'La categoría no existe');
   res.json({ category: await findCategoryById(id) });
 }
 
 export async function removeCategory(req: Request, res: Response): Promise<void> {
-  const id = Number(req.params['id']);
+  const id = idParam(req);
   const category = await findCategoryById(id);
   if (!category) throw new HttpError(404, 'La categoría no existe');
   if (category.newsCount > 0) {

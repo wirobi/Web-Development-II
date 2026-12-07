@@ -5,7 +5,7 @@ const envSchema = z
   .object({
     PORT: z.coerce.number().int().positive().default(4000),
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-    // En la nube el proveedor entrega una sola URL de conexión; en local se usan las variables separadas.
+    // En la nube se usa DATABASE_URL; en local, las variables separadas.
     DATABASE_URL: z.url({ protocol: /^postgres(?:ql)?$/ }).optional(),
     DB_HOST: z.string().min(1).optional(),
     DB_PORT: z.coerce.number().int().positive().default(5432),
@@ -14,6 +14,7 @@ const envSchema = z
     DB_PASSWORD: z.string().default(''),
     JWT_SECRET: z.string().min(32, 'JWT_SECRET debe tener al menos 32 caracteres'),
     JWT_EXPIRES_IN: z.string().default('1d'),
+    VERCEL: z.string().optional(),
   })
   .refine((data) => data.DATABASE_URL || (data.DB_HOST && data.DB_NAME && data.DB_USER), {
     message: 'Define DATABASE_URL o DB_HOST, DB_NAME y DB_USER',

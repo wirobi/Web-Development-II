@@ -15,7 +15,7 @@ export function startSession(res: Response, userId: number): void {
     subject: String(userId),
     expiresIn: env.JWT_EXPIRES_IN as NonNullable<SignOptions['expiresIn']>,
   });
-  // La cookie comparte la caducidad del token para que el navegador deje de enviar una sesión vencida.
+  // La cookie vence junto con el token.
   const decoded = jwt.decode(token);
   const exp = typeof decoded === 'object' && decoded?.exp ? decoded.exp * 1000 : Date.now() + 86_400_000;
   res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: exp - Date.now() });

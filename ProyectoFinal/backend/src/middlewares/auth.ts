@@ -7,7 +7,7 @@ import { endSession, readSession } from '../utils/session.js';
 export const requireAuth: RequestHandler = async (req, res, next) => {
   const id = readSession(req);
   if (id === null) throw new HttpError(401, 'Debes iniciar sesión');
-  // La autorización usa el rol actual aunque el token se haya emitido antes de un cambio de permisos.
+  // Se usa el rol actual de la base, no el del token.
   const user = await findUserById(id);
   if (!user) {
     endSession(res);

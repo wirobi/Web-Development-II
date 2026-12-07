@@ -6,24 +6,20 @@ const SELECT_AD = `
          a.package_id AS "packageId", p.name AS "packageName", p.duration_days AS "durationDays",
          a.type, a.title, a.content, a.image_url AS "imageUrl", a.status,
          a.reviewed_at AS "reviewedAt", a.created_at AS "createdAt",
-         pay.amount::float8 AS amount, pay.card_last4 AS "cardLast4"
+         pay.amount::float8 AS amount, pay.card_last4 AS "cardLast4", pay.status AS "paymentStatus"
   FROM ads a
   JOIN users u ON u.id = a.advertiser_id
   JOIN ad_packages p ON p.id = a.package_id
   LEFT JOIN payments pay ON pay.ad_id = a.id`;
 
-export const listPackages = () =>
-  query<AdPackage>(
-    `SELECT id, name, price::float8 AS price, duration_days AS "durationDays", description
-     FROM ad_packages ORDER BY price`,
-  );
+const SELECT_PACKAGE = `
+  SELECT id, name, price::float8 AS price, duration_days AS "durationDays", description
+  FROM ad_packages`;
+
+export const listPackages = () => query<AdPackage>(`${SELECT_PACKAGE} ORDER BY price`);
 
 export async function findPackageById(id: number): Promise<AdPackage | null> {
-  const rows = await query<AdPackage>(
-    `SELECT id, name, price::float8 AS price, duration_days AS "durationDays", description
-     FROM ad_packages WHERE id = $1`,
-    [id],
-  );
+  const rows = await query<AdPackage>(`${SELECT_PACKAGE} WHERE id = $1`, [id]);
   return rows[0] ?? null;
 }
 
@@ -35,7 +31,6 @@ export interface AdInput {
   imageUrl: string | null;
 }
 
-// La transacción evita que quede una pauta registrada si falla el pago simulado.
 export function createAdWithPayment(
   advertiserId: number,
   data: AdInput,
@@ -69,8 +64,8 @@ export const listAdsByAdvertiser = (advertiserId: number) =>
 export const listPendingAds = () =>
   query<Ad>(`${SELECT_AD} WHERE a.status = 'pendiente' ORDER BY a.created_at`);
 
-// La portada es pública: solo expone el contenido del anuncio, nunca los datos del pago ni del anunciante.
-// La vigencia empieza con la aprobación para que la espera de la revisión no consuma días del paquete.
+// Consulta pública: no expone datos del pago ni del anunciante.
+// La vigencia cuenta desde la aprobación, no desde la compra.
 export const listApprovedAds = () =>
   query<PublicAd>(
     `SELECT a.id, u.name AS "advertiserName", a.type, a.title, a.content, a.image_url AS "imageUrl"
@@ -82,12 +77,18 @@ export const listApprovedAds = () =>
      ORDER BY a.reviewed_at DESC`,
   );
 
-// El filtro por estado pendiente evita revisar dos veces el mismo anuncio, incluso con peticiones simultáneas.
-export async function reviewAd(id: number, status: Exclude<AdStatus, 'pendiente'>, adminId: number): Promise<boolean> {
-  const rows = await query<{ id: number }>(
-    `UPDATE ads SET status = $2, reviewed_by = $3, reviewed_at = now()
-     WHERE id = $1 AND status = 'pendiente' RETURNING id`,
-    [id, status, adminId],
-  );
-  return rows.length > 0;
+// Filtrar por pendiente evita revisar dos veces el mismo anuncio en paralelo.
+export function reviewAd(id: number, status: Exclude<AdStatus, 'pendiente'>, adminId: number): Promise<boolean> {
+  return withTransaction(async (client) => {
+    const { rows } = await client.query<{ id: number }>(
+      `UPDATE ads SET status = $2, reviewed_by = $3, reviewed_at = now()
+       WHERE id = $1 AND status = 'pendiente' RETURNING id`,
+      [id, status, adminId],
+    );
+    if (rows.length === 0) return false;
+    if (status === 'rechazada') {
+      await client.query(`UPDATE payments SET status = 'reembolsado' WHERE ad_id = $1 AND status = 'aprobado'`, [id]);
+    }
+    return true;
+  });
 }
