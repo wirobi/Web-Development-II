@@ -250,14 +250,18 @@ Las respuestas de error incluyen `error.message`. Cuando hay errores de validaci
 
 ## Estado del proyecto
 
-El portal incluye los flujos de lectura, publicación de noticias y revisión de pauta con pago simulado. El recorrido por cada perfil está en el [manual de usuario en PDF](docs/Manual-de-usuario-GlobalNews.pdf).
+**Terminado.** El portal incluye los flujos de lectura, publicación de noticias y revisión de pauta con pago simulado.
 
 Para alojar tu propia instancia, sigue la [guía de despliegue en Vercel con PostgreSQL](docs/despliegue.md).
+
+[Manual de usuario en PDF](docs/Manual-de-usuario-GlobalNews.pdf)
 
 ---
 
 ## Autor
 
 **Wilberth Guillén Aguilar**
+
 Estudiante de Ingeniería del Software, UTN Sede San Carlos
-[@WGuillenDev](https://github.com/WGuillenDev)
+
+[@wirobi](https://github.com/wirobi)
