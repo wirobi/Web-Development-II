@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="frontend/public/favicon.svg" alt="Logo de GlobalNews" width="88">
+  <img src="frontend/public/favicon.svg" alt="Globi, la mascota de GlobalNews" width="88">
 </p>
 
 <h1 align="center">GlobalNews</h1>
@@ -22,7 +22,7 @@
 
 ## Descripción
 
-**GlobalNews** es un portal bilingüe de noticias con control de acceso por roles. Los visitantes pueden buscar y filtrar el contenido. Los lectores eligen un plan, los anunciantes envían pauta con pago simulado y los administradores gestionan noticias y categorías y revisan la publicidad.
+**GlobalNews** es un portal de noticias con interfaz en español e inglés con control de acceso por roles. Los visitantes pueden buscar y filtrar el contenido. Los lectores eligen un plan, los anunciantes envían pauta con pago simulado y los administradores gestionan noticias y categorías y revisan la publicidad.
 
 Es el proyecto final del curso **Programación en Ambiente Web II (ISW-621)** de la carrera de Ingeniería del Software en la Universidad Técnica Nacional, Sede San Carlos. Integra una API REST en Express con TypeScript estricto, una base de datos relacional en PostgreSQL y una interfaz en React con Tailwind CSS.
 
@@ -39,7 +39,7 @@ Puedes ver nuestro proyecto aquí: <https://globalnews-wirobi.vercel.app/>
 | Módulo | Qué hace |
 | --- | --- |
 | **Autenticación** | Registro con plan, contraseñas protegidas con hash bcrypt, sesión en cookie y límite de 20 intentos de inicio de sesión por IP cada 15 minutos. |
-| **Idiomas** | El selector ES / EN cambia la interfaz, los formatos y las versiones editoriales disponibles. La elección se guarda en el navegador y los errores de la API siguen el idioma de la petición. La búsqueda consulta ambas versiones, incluidas las palabras clave, y los filtros por categoría conservan sus enlaces al cambiar de idioma. |
+| **Idiomas** | Los visitantes cambian la interfaz con el selector ES / EN y su elección se guarda en el navegador. Quien se registra elige el idioma de su cuenta, que se aplica en cada inicio de sesión y se cambia desde el menú de la cuenta; a los usuarios con sesión no se les muestra el selector. Las noticias, categorías y pautas se publican en una sola versión y se muestran en el idioma en que se escribieron. Los errores de la API siguen el idioma de la petición. |
 | **Planes** | Sin vigencia ni cobro. Free es de solo lectura; Pro permite guardar hasta 10 noticias; Max las guarda sin límite y oculta la sección "Patrocinado". Buscar, filtrar, el mapa y los widgets están en todos los planes. Los paquetes de pauta (Básico, Estándar y Premium) son un catálogo distinto, para anunciantes. |
 | **Roles** | Cliente, Cliente Publicitario y Administrador. La API consulta el rol actual en cada solicitud protegida. |
 | **Noticias** | Título, contenido, categoría, palabras clave, portada y ubicación en el mapa. El administrador puede elegir el punto con clic o teclado. |
@@ -161,12 +161,11 @@ Crear la base de datos, el esquema y los datos iniciales:
 createdb -U postgres globalnews
 psql -U postgres -d globalnews -f backend/database/schema.sql
 psql -U postgres -d globalnews -f backend/database/seed.sql
-psql -U postgres -d globalnews -f backend/database/001_english_content.sql
 ```
 
 `schema.sql` borra y vuelve a crear las tablas, así que se puede ejecutar de nuevo para reiniciar los datos.
 
-Para actualizar una base existente, ejecuta las migraciones `001_english_content.sql` y `002_login_rate_limits.sql` en orden. Conservan los datos actuales. La primera completa traducciones del catálogo inicial y la segunda crea el registro temporal de intentos de inicio de sesión. En Windows, usa `Copy-Item backend/.env.example backend/.env` y ajusta la ruta a `psql.exe` si PostgreSQL no está en el PATH.
+Para actualizar una base existente, ejecuta las migraciones `002_login_rate_limits.sql` y `003_user_language.sql` en orden (la `001` solo aplica a bases creadas antes de que el contenido dejara de traducirse). Conservan los datos actuales. La segunda crea el registro temporal de intentos de inicio de sesión y la tercera añade el idioma de cada cuenta. En Windows, usa `Copy-Item backend/.env.example backend/.env` y ajusta la ruta a `psql.exe` si PostgreSQL no está en el PATH.
 
 ### Cuentas de prueba
 
@@ -201,7 +200,6 @@ Con `npm run dev`, el frontend queda en `http://localhost:5173` y la API en `htt
 createdb -U postgres globalnews_test
 psql -U postgres -d globalnews_test -f backend/database/schema.sql
 psql -U postgres -d globalnews_test -f backend/database/seed.sql
-psql -U postgres -d globalnews_test -f backend/database/001_english_content.sql
 DB_NAME=globalnews_test npm test
 ```
 

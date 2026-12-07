@@ -16,7 +16,7 @@ Documentación oficial: [Vite en Vercel](https://vercel.com/docs/frameworks/fron
    DEMO_ADMIN_PASSWORD=
    ```
 
-4. Ejecute la inicialización una vez. El script exige una base nueva llamada `globalnews_demo`, crea el catálogo bilingüe ficticio y guarda el hash de la contraseña administrativa.
+4. Ejecute la inicialización una vez. El script exige una base nueva llamada `globalnews_demo`, crea el catálogo ficticio y guarda el hash de la contraseña administrativa.
 
    ```bash
    npm ci
@@ -33,6 +33,7 @@ Documentación oficial: [Vite en Vercel](https://vercel.com/docs/frameworks/fron
    GRANT SELECT ON ALL TABLES IN SCHEMA public TO globalnews_app;
    GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO globalnews_app;
    GRANT INSERT ON users, payments TO globalnews_app;
+   GRANT UPDATE (language) ON users TO globalnews_app;
    GRANT INSERT, UPDATE, DELETE ON categories, news, keywords, news_keywords, saved_news, ads, login_rate_limits TO globalnews_app;
    ```
 
