@@ -23,6 +23,8 @@ Documentación oficial: [Vite en Vercel](https://vercel.com/docs/frameworks/fron
    node --env-file=.env.deploy backend/scripts/bootstrapDemo.mjs
    ```
 
+   Si la base ya existía antes de esta versión, aplique en orden las migraciones `003_user_language.sql`, `004_user_plan.sql` y `005_subscription_payments.sql` de `backend/database/` con el rol propietario. Las tres se pueden repetir sin efectos.
+
 5. Cree un rol de conexión `globalnews_app` para Vercel desde una sesión `psql` conectada como propietario. `\password` pide el secreto en la terminal y evita escribirlo en el historial SQL. Use una contraseña distinta de la administrativa del portal.
 
    ```sql
@@ -32,8 +34,9 @@ Documentación oficial: [Vite en Vercel](https://vercel.com/docs/frameworks/fron
    GRANT USAGE ON SCHEMA public TO globalnews_app;
    GRANT SELECT ON ALL TABLES IN SCHEMA public TO globalnews_app;
    GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO globalnews_app;
-   GRANT INSERT ON users, payments TO globalnews_app;
-   GRANT UPDATE (language) ON users TO globalnews_app;
+   GRANT INSERT ON users, payments, subscription_payments TO globalnews_app;
+   GRANT UPDATE (status) ON payments TO globalnews_app;
+   GRANT UPDATE (language, plan_id) ON users TO globalnews_app;
    GRANT INSERT, UPDATE, DELETE ON categories, news, keywords, news_keywords, saved_news, ads, login_rate_limits TO globalnews_app;
    ```
 

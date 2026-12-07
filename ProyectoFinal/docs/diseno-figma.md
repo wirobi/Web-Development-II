@@ -1,6 +1,6 @@
 # Diseño y correspondencia Figma, React y Tailwind
 
-Archivo de diseño: **Proyecto Final Web II** (Figma). Páginas: Fundamentos, Componentes y Pantallas.
+Archivo de diseño: **Proyecto Final Web II** (Figma). Páginas: Fundamentos, Componentes, Pantallas y Flujo de pago y cuenta (planes, registro con pago, comprobante, Ajustes de cuenta, cambio de plan con historial, registro de anunciante y rechazo de pauta con reembolso).
 
 ## Identidad
 
@@ -69,7 +69,10 @@ Banner oscuro con degradado azul marino (`bg-linear-to-r from-hero-from to-hero-
 | Inicio (escritorio, móvil y oscuro) | `pages/HomePage.tsx` | `/` | Público |
 | Detalle de noticia | `pages/NewsDetailPage.tsx` | `/noticias/:id` | Público |
 | Login | `pages/LoginPage.tsx` | `/login` | Público |
-| Registro (elige plan) | `pages/RegisterPage.tsx` | `/registro` | Público |
+| Planes | `pages/PlansPage.tsx` | `/planes` | Público |
+| Registro de lector | `pages/RegisterPage.tsx` | `/registro` y `/registro?plan=<id>` | Público |
+| Registro de anunciante | `pages/AdvertiserRegisterPage.tsx` | `/registro/anunciante` | Público |
+| Ajustes de cuenta | `pages/AccountPage.tsx` | `/cuenta` | Con sesión (los tres roles) |
 | Admin · Noticias | `pages/admin/AdminNewsPage.tsx` | `/admin/noticias` | Administrador |
 | Admin · Nueva noticia | `pages/admin/NewsFormPage.tsx` | `/admin/noticias/nueva` y `/:id/editar` | Administrador |
 | Admin · Categorías | `pages/admin/AdminCategoriesPage.tsx` | `/admin/categorias` | Administrador |
@@ -80,12 +83,12 @@ Banner oscuro con degradado azul marino (`bg-linear-to-r from-hero-from to-hero-
 
 ## Flujos por rol
 
-- **Visitante:** Inicio, búsqueda y filtro, detalle, Registro (elige plan) o Login.
-- **Cliente:** Login, Inicio, detalle con mapa, cuenta con su plan.
+- **Visitante:** Inicio, búsqueda y filtro, detalle, Planes, Registrarse (Free) o Login.
+- **Cliente:** Login, Inicio, detalle con mapa, Guardadas y Ajustes de cuenta con su plan.
 - **Anunciante:** Login, Publicar anuncio, paquete, pago simulado, "Mis anuncios" con estado.
 - **Administrador:** Login, noticias (CRUD), categorías, revisión de pauta.
 - Sin sesión (401) se redirige a Login y se vuelve a la ruta pedida; con otro rol (403) se muestra "No tienes permiso".
-- El enlace "Planes" de la navbar lleva al paso de planes del Registro.
+- Registro: "Planes" sirve para comparar y "Registrarse" para actuar. "Planes" lleva a `/planes` (`pages/PlansPage.tsx`), con las tarjetas Free, Pro y Max y la tabla comparativa; al elegir un plan se pasa a `/registro?plan=<id>`. "Registrarse" (navbar), "Crear cuenta" (footer) y "Regístrate" (Login) llevan a `/registro` sin plan, que usa Free y deja el enlace "Cambiar" para ir a los planes de pago. Free tiene dos pasos (Plan y Cuenta); Pro y Max agregan el paso Pago (`components/SignupSteps.tsx`). Un `?plan` que no existe redirige a `/planes`. El anunciante se registra en `/registro/anunciante`, sin plan. Con sesión, "Planes" desaparece de la navbar y el footer: el lector gestiona su plan desde "Ajustes de cuenta" (`/cuenta`, `pages/AccountPage.tsx`) con "Gestionar plan". Mejorar se paga en línea; bajar es inmediato y sin reembolso, y responde 409 si el lector tiene más noticias guardadas de las que permite el nuevo plan. Otros roles que entren a `/planes` vuelven a su panel.
 
 ## Responsive
 
