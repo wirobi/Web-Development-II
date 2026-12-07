@@ -21,6 +21,11 @@ export const registerBody = z.object({
   // El administrador no se registra desde la interfaz: se crea solo por seed.
   role: z.enum(['cliente', 'publicitario'], { error: 'Elige un tipo de cuenta válido' }),
   planId: z.number({ error: 'Elige un plan' }).int().positive('Elige un plan'),
+  language: z.enum(['es', 'en'], { error: 'Elige un idioma válido' }).default('es'),
+});
+
+export const languageBody = z.object({
+  language: z.enum(['es', 'en'], { error: 'Elige un idioma válido' }),
 });
 
 export const loginBody = z.object({
@@ -30,3 +35,4 @@ export const loginBody = z.object({
 
 export type RegisterBody = z.infer<typeof registerBody>;
 export type LoginBody = z.infer<typeof loginBody>;
+export type LanguageBody = z.infer<typeof languageBody>;

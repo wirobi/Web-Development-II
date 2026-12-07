@@ -19,12 +19,10 @@ export default function AdminCategoriesPage() {
   const { data, loading, error, reload } = useFetch(fetchCategories);
   const { reload: reloadLatest } = useOutletContext<FetchState<News[]>>();
   const { notify } = useToast();
-  const { t, content, contentLang } = useI18n();
+  const { t } = useI18n();
   const [editing, setEditing] = useState<Category | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [nameEn, setNameEn] = useState('');
-  const [descriptionEn, setDescriptionEn] = useState('');
   const [errors, setErrors] = useState<FormErrors>(EMPTY_ERRORS);
   const [sending, setSending] = useState(false);
   const [target, setTarget] = useState<Category | null>(null);
@@ -35,8 +33,6 @@ export default function AdminCategoriesPage() {
     setEditing(null);
     setName('');
     setDescription('');
-    setNameEn('');
-    setDescriptionEn('');
     setErrors(EMPTY_ERRORS);
   };
 
@@ -44,28 +40,23 @@ export default function AdminCategoriesPage() {
     setEditing(category);
     setName(category.name);
     setDescription(category.description ?? '');
-    setNameEn(category.english?.name ?? '');
-    setDescriptionEn(category.english?.description ?? '');
     setErrors(EMPTY_ERRORS);
     setActionError(null);
   };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const english = { name: nameEn.trim(), description: descriptionEn.trim() || null };
     const fields: Record<string, string> = {};
     if (name.trim().length < 2) fields['name'] = t('val.name_min');
-    if (english.name.length < 2) fields['english.name'] = t('val.name_min');
-    if (description.trim() && !english.description) fields['english.description'] = t('editorial.required');
     if (Object.keys(fields).length) {
       setErrors({ fields, general: null });
       return;
     }
     setSending(true);
     try {
-      await saveCategory({ name, description: description.trim() || null, english }, editing?.id);
+      await saveCategory({ name, description: description.trim() || null }, editing?.id);
       if (editing) reloadLatest();
-      notify({ tone: 'success', title: editing ? t('cat.updated') : t('cat.created'), message: t('cat.saved_msg', { name: content(name.trim(), english.name) }) });
+      notify({ tone: 'success', title: editing ? t('cat.updated') : t('cat.created'), message: t('cat.saved_msg', { name: name.trim() }) });
       reset();
       reload();
     } catch (err) {
@@ -84,14 +75,14 @@ export default function AdminCategoriesPage() {
       notify({
         tone: 'success',
         title: t('cat.deleted'),
-        message: t('cat.deleted_msg', { name: content(removed.name, removed.english?.name) }),
+        message: t('cat.deleted_msg', { name: removed.name }),
         undo: {
-          // La eliminación ya se guardó. Deshacer recrea la categoría con sus dos versiones.
+          // La eliminación ya se guardó. Deshacer recrea la categoría.
           onUndo: () => {
-            saveCategory({ name: removed.name, description: removed.description, english: removed.english }).then(
+            saveCategory({ name: removed.name, description: removed.description }).then(
               () => {
                 reload();
-                notify({ tone: 'success', title: t('cat.restored'), message: t('cat.restored_msg', { name: content(removed.name, removed.english?.name) }) });
+                notify({ tone: 'success', title: t('cat.restored'), message: t('cat.restored_msg', { name: removed.name }) });
               },
               (err: unknown) => notify({ tone: 'error', title: t('cat.restore_error'), message: errorMessage(err) }),
             );
@@ -114,14 +105,8 @@ export default function AdminCategoriesPage() {
       <form onSubmit={handleSubmit} noValidate className="h-fit space-y-4 rounded-xl border border-line bg-surface p-6">
         <h2 className="font-serif text-xl font-bold text-ink">{editing ? t('cat.edit') : t('cat.new')}</h2>
         <ErrorSummary title={t('common.review_data')} errors={errors} />
-        <TextField name="name" label={t('editorial.spanish_field', { field: t('cat.name') })} value={name} onChange={(e) => setName(e.target.value)} error={errors.fields['name']} maxLength={60} />
-        <TextAreaField name="description" label={t('editorial.spanish_field', { field: t('cat.description') })} value={description} onChange={(e) => setDescription(e.target.value)} error={errors.fields['description']} maxLength={500} rows={3} />
-        <fieldset className="space-y-3">
-          <legend className="font-semibold text-ink">{t('editorial.english')}</legend>
-          <p className="text-sm text-ink-soft">{t('editorial.english_hint')}</p>
-          <TextField required name="english.name" label={t('editorial.english_field', { field: t('cat.name') })} value={nameEn} onChange={(e) => setNameEn(e.target.value)} error={errors.fields['english.name']} maxLength={60} />
-          <TextAreaField required={Boolean(description.trim())} name="english.description" label={t('editorial.english_field', { field: t('cat.description') })} value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} error={errors.fields['english.description']} maxLength={500} rows={3} />
-        </fieldset>
+        <TextField name="name" label={t('cat.name')} value={name} onChange={(e) => setName(e.target.value)} error={errors.fields['name']} maxLength={60} />
+        <TextAreaField name="description" label={t('cat.description')} value={description} onChange={(e) => setDescription(e.target.value)} error={errors.fields['description']} maxLength={500} rows={3} />
         <div className="flex gap-3">
           <Button type="submit" loading={sending}>
             {editing ? t('cat.save') : t('cat.create')}
@@ -166,10 +151,10 @@ export default function AdminCategoriesPage() {
             {data.map((category) => (
               <li key={category.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
-                  <p lang={contentLang(category.english)} className="font-semibold text-ink">{content(category.name, category.english?.name)}</p>
+                  <p className="font-semibold text-ink">{category.name}</p>
                   <p className="text-sm text-ink-soft">
                     {t(category.newsCount === 1 ? 'cat.count_one' : 'cat.count_other', { count: category.newsCount })}
-                    {content(category.description, category.english?.description) && <> · <span lang={contentLang(category.english?.description)}>{content(category.description, category.english?.description)}</span></>}
+                    {category.description && <> · <span>{category.description}</span></>}
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -189,7 +174,7 @@ export default function AdminCategoriesPage() {
       <ConfirmDialog
         open={target !== null}
         title={t('cat.confirm_title')}
-        message={target ? t('cat.confirm_msg', { name: content(target.name, target.english?.name) }) : ''}
+        message={target ? t('cat.confirm_msg', { name: target.name }) : ''}
         confirmLabel={t('common.delete')}
         loading={deleting}
         onConfirm={confirmDelete}

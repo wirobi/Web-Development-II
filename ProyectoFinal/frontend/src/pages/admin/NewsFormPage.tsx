@@ -22,16 +22,11 @@ interface FormState {
   categoryId: string;
   locationName: string;
   keywords: string;
-  titleEn: string;
-  contentEn: string;
-  locationNameEn: string;
-  keywordsEn: string;
   point: { latitude: number; longitude: number } | null;
 }
 
 const EMPTY: FormState = {
   title: '', content: '', imageUrl: '', categoryId: '', locationName: '', keywords: '', point: null,
-  titleEn: '', contentEn: '', locationNameEn: '', keywordsEn: '',
 };
 
 const parseKeywords = (value: string) => value.split(',').map((word) => word.trim()).filter(Boolean);
@@ -41,7 +36,7 @@ export default function NewsFormPage() {
   const editingId = id ? Number(id) : undefined;
   const navigate = useNavigate();
   const { notify } = useToast();
-  const { t, content, contentLang } = useI18n();
+  const { t } = useI18n();
   const { reload: reloadLatest } = useOutletContext<FetchState<News[]>>();
   const categories = useFetch(fetchCategories);
   const existing = useFetch(async (signal) => (editingId ? fetchNewsById(editingId, signal) : null), [editingId]);
@@ -60,10 +55,6 @@ export default function NewsFormPage() {
       categoryId: String(news.categoryId),
       locationName: news.locationName ?? '',
       keywords: news.keywords.join(', '),
-      titleEn: news.english?.title ?? '',
-      contentEn: news.english?.content ?? '',
-      locationNameEn: news.english?.locationName ?? '',
-      keywordsEn: news.english?.keywords?.join(', ') ?? '',
       point: news.latitude !== null && news.longitude !== null ? { latitude: news.latitude, longitude: news.longitude } : null,
     });
   }, [existing.data]);
@@ -79,17 +70,6 @@ export default function NewsFormPage() {
     if (!form.categoryId) fields['categoryId'] = t('val.category');
     if (!form.point) fields['latitude'] = t('form.map_hint');
     if (!form.imageUrl.trim()) fields['imageUrl'] = t('form.image_hint');
-    const english = {
-      title: form.titleEn.trim(),
-      content: form.contentEn.trim(),
-      locationName: form.locationNameEn.trim() || null,
-      keywords: form.keywordsEn.trim() ? parseKeywords(form.keywordsEn) : null,
-    };
-    const keywords = parseKeywords(form.keywords);
-    if (english.title.length < 5) fields['english.title'] = t('val.title5');
-    if (english.content.length < 20) fields['english.content'] = t('val.content20');
-    if (form.locationName.trim() && !english.locationName) fields['english.locationName'] = t('editorial.required');
-    if (keywords.length && !english.keywords?.length) fields['english.keywords'] = t('editorial.required');
     if (Object.keys(fields).length > 0) {
       setErrors({ fields, general: null });
       return;
@@ -106,8 +86,7 @@ export default function NewsFormPage() {
           latitude: form.point?.latitude ?? null,
           longitude: form.point?.longitude ?? null,
           locationName: form.locationName.trim() || null,
-          keywords,
-          english,
+          keywords: parseKeywords(form.keywords),
         },
         editingId,
       );
@@ -139,16 +118,14 @@ export default function NewsFormPage() {
 
       <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4 rounded-xl border border-line bg-surface p-6">
         <ErrorSummary title={t('common.review_data')} errors={errors} />
-        <TextField name="title" label={t('editorial.spanish_field', { field: t('form.title') })} value={form.title} onChange={set('title')} error={errors.fields['title']} maxLength={200} />
+        <TextField name="title" label={t('form.title')} value={form.title} onChange={set('title')} error={errors.fields['title']} maxLength={200} />
         <SelectField name="categoryId" label={t('form.category')} value={form.categoryId} onChange={set('categoryId')} error={errors.fields['categoryId']}>
           <option value="">{t('form.category_ph')}</option>
           {categories.data?.map((category) => (
-            <option key={category.id} value={category.id} lang={contentLang(category.english)}>
-              {content(category.name, category.english?.name)}
-            </option>
+            <option key={category.id} value={category.id}>{category.name}</option>
           ))}
         </SelectField>
-        <TextAreaField name="content" label={t('editorial.spanish_field', { field: t('form.content') })} value={form.content} onChange={set('content')} error={errors.fields['content']} rows={8} />
+        <TextAreaField name="content" label={t('form.content')} value={form.content} onChange={set('content')} error={errors.fields['content']} rows={8} />
         <TextField required name="imageUrl" label={t('form.image')} type="url" value={form.imageUrl} onChange={set('imageUrl')} error={errors.fields['imageUrl']} hint={t('form.image_hint')} />
         {form.imageUrl.trim() && <NewsImage src={form.imageUrl.trim()} className="h-40 w-full max-w-sm rounded-lg" />}
         <TextField name="keywords" label={t('form.keywords')} value={form.keywords} onChange={set('keywords')} error={errors.fields['keywords']} hint={t('form.keywords_hint')} />
@@ -169,15 +146,6 @@ export default function NewsFormPage() {
             )}
           </div>
           {errors.fields['latitude'] && <p className="text-sm text-danger">{errors.fields['latitude']}</p>}
-        </fieldset>
-
-        <fieldset className="space-y-3">
-          <legend className="font-semibold text-ink">{t('editorial.english')}</legend>
-          <p className="text-sm text-ink-soft">{t('editorial.english_hint')}</p>
-          <TextField required name="english.title" label={t('editorial.english_field', { field: t('form.title') })} value={form.titleEn} onChange={set('titleEn')} error={errors.fields['english.title']} maxLength={200} />
-          <TextAreaField required name="english.content" label={t('editorial.english_field', { field: t('form.content') })} value={form.contentEn} onChange={set('contentEn')} error={errors.fields['english.content']} rows={8} />
-          <TextField required={parseKeywords(form.keywords).length > 0} name="english.keywords" label={t('editorial.english_field', { field: t('form.keywords') })} value={form.keywordsEn} onChange={set('keywordsEn')} error={errors.fields['english.keywords']} hint={t('form.keywords_hint')} />
-          <TextField required={Boolean(form.locationName.trim())} name="english.locationName" label={t('editorial.english_field', { field: t('form.place') })} value={form.locationNameEn} onChange={set('locationNameEn')} error={errors.fields['english.locationName']} maxLength={150} />
         </fieldset>
 
         <div className="flex gap-3">

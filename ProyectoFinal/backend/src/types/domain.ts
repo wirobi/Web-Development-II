@@ -2,26 +2,14 @@ export type Role = 'cliente' | 'publicitario' | 'admin';
 export type AdType = 'ficha' | 'anuncio' | 'publirreportaje';
 export type AdStatus = 'pendiente' | 'aprobada' | 'rechazada';
 
-export interface ArticleTranslation {
-  title: string;
-  content: string;
-}
-
-export interface NewsTranslation extends ArticleTranslation {
-  locationName: string | null;
-  keywords: string[] | null;
-}
-
-export interface CategoryTranslation {
-  name: string;
-  description: string | null;
-}
+export type Language = 'es' | 'en';
 
 export interface User {
   id: number;
   name: string;
   email: string;
   role: Role;
+  language: Language;
   planId: number | null;
   planName: string | null;
   maxSaved: number | null;
@@ -48,7 +36,6 @@ export interface Category {
   slug: string;
   description: string | null;
   newsCount: number;
-  english: CategoryTranslation | null;
 }
 
 export interface News {
@@ -58,7 +45,6 @@ export interface News {
   imageUrl: string | null;
   categoryId: number;
   categoryName: string;
-  categoryNameEn: string | null;
   categorySlug: string;
   authorId: number;
   authorName: string;
@@ -68,7 +54,6 @@ export interface News {
   keywords: string[];
   createdAt: Date;
   updatedAt: Date;
-  english: NewsTranslation | null;
 }
 
 export interface AdPackage {
@@ -95,7 +80,6 @@ export interface Ad {
   createdAt: Date;
   amount: number | null;
   cardLast4: string | null;
-  english: ArticleTranslation | null;
 }
 
-export type PublicAd = Pick<Ad, 'id' | 'advertiserName' | 'type' | 'title' | 'content' | 'imageUrl' | 'english'>;
+export type PublicAd = Pick<Ad, 'id' | 'advertiserName' | 'type' | 'title' | 'content' | 'imageUrl'>;

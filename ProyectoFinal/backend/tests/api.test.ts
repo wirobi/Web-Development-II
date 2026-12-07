@@ -28,7 +28,6 @@ let server: Server;
 let base = '';
 const run = Date.now();
 
-// Cliente mínimo que conserva la cookie de sesión entre peticiones, como el navegador.
 class Session {
   cookie = '';
 
@@ -45,7 +44,6 @@ class Session {
     const setCookie = res.headers.get('set-cookie');
     if (setCookie) this.cookie = setCookie.split(';')[0]!;
     const text = await res.text();
-    // Cada prueba declara la forma de la respuesta que espera leer.
     const data = (text ? JSON.parse(text) : null) as T;
     return { status: res.status, data, setCookie, retryAfter: res.headers.get('retry-after') };
   }
@@ -123,7 +121,16 @@ describe('Autenticación y planes', () => {
     assert.equal(res.status, 201);
     assert.match(res.setCookie ?? '', /HttpOnly/i);
     assert.equal(res.data.user.role, 'cliente');
+    assert.equal(res.data.user.language, 'es');
     assert.equal(JSON.stringify(res.data).includes('password'), false);
+  });
+
+  test('el idioma de la cuenta se cambia solo con sesión y acepta es o en', async () => {
+    assert.equal((await anonymous.call('PATCH', '/auth/language', { language: 'en' })).status, 401);
+    assert.equal((await reader.call('PATCH', '/auth/language', { language: 'fr' })).status, 400);
+    const res = await reader.call<{ user: User }>('PATCH', '/auth/language', { language: 'en' });
+    assert.equal(res.status, 200);
+    assert.equal(res.data.user.language, 'en');
   });
 
   test('correo demasiado largo responde 400 y no 500', async () => {

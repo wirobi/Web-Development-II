@@ -1,8 +1,8 @@
 import { query } from '../config/db.js';
-import type { Category, CategoryTranslation } from '../types/domain.js';
+import type { Category } from '../types/domain.js';
 
 const SELECT_CATEGORY = `
-  SELECT c.id, c.name, c.slug, c.description, c.english, COUNT(n.id)::int AS "newsCount"
+  SELECT c.id, c.name, c.slug, c.description, COUNT(n.id)::int AS "newsCount"
   FROM categories c
   LEFT JOIN news n ON n.category_id = c.id`;
 
@@ -18,24 +18,21 @@ interface CategoryInput {
   name: string;
   slug: string;
   description: string | null;
-  english?: CategoryTranslation | null | undefined;
 }
 
 export async function createCategory(data: CategoryInput): Promise<number> {
   const rows = await query<{ id: number }>(
-    'INSERT INTO categories (name, slug, description, english) VALUES ($1, $2, $3, $4) RETURNING id',
-    [data.name, data.slug, data.description, data.english ?? null],
+    'INSERT INTO categories (name, slug, description) VALUES ($1, $2, $3) RETURNING id',
+    [data.name, data.slug, data.description],
   );
   return rows[0]!.id;
 }
 
-// Las ediciones que omiten english conservan la traducción guardada.
 export async function updateCategory(id: number, data: CategoryInput): Promise<boolean> {
   const rows = await query<{ id: number }>(
-    `UPDATE categories SET name = $2, slug = $3, description = $4,
-                           english = CASE WHEN $5 THEN $6::jsonb ELSE english END
+    `UPDATE categories SET name = $2, slug = $3, description = $4
      WHERE id = $1 RETURNING id`,
-    [id, data.name, data.slug, data.description, data.english !== undefined, data.english ?? null],
+    [id, data.name, data.slug, data.description],
   );
   return rows.length > 0;
 }

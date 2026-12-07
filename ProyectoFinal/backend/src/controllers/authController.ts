@@ -1,8 +1,8 @@
 import type { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import { createUser, findCredentialsByEmail, findUserById } from '../models/userModel.js';
+import { createUser, findCredentialsByEmail, findUserById, updateUserLanguage } from '../models/userModel.js';
 import { findPlanById } from '../models/planModel.js';
-import type { LoginBody, RegisterBody } from '../validators/authValidators.js';
+import type { LanguageBody, LoginBody, RegisterBody } from '../validators/authValidators.js';
 import { HttpError } from '../utils/httpError.js';
 import { endSession, startSession } from '../utils/session.js';
 
@@ -43,4 +43,10 @@ export function logout(_req: Request, res: Response): void {
 
 export function me(req: Request, res: Response): void {
   res.json({ user: req.user });
+}
+
+export async function setLanguage(req: Request, res: Response): Promise<void> {
+  const body: LanguageBody = req.body;
+  await updateUserLanguage(req.user!.id, body.language);
+  res.json({ user: await findUserById(req.user!.id) });
 }

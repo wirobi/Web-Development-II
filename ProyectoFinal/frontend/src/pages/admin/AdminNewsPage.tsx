@@ -17,7 +17,7 @@ import { formatDate } from '../../utils/format';
 export default function AdminNewsPage() {
   const { data, loading, error, reload } = useOutletContext<FetchState<News[]>>();
   const { notify } = useToast();
-  const { t, content, contentLang } = useI18n();
+  const { t } = useI18n();
   const [target, setTarget] = useState<News | null>(null);
   const [hidden, setHidden] = useState<number[]>([]);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -33,7 +33,7 @@ export default function AdminNewsPage() {
     notify({
       tone: 'success',
       title: t('adm_news.deleted'),
-      message: t('adm_news.deleted_msg', { title: content(item.title, item.english?.title) }),
+      message: t('adm_news.deleted_msg', { title: item.title }),
       undo: {
         onUndo: restore,
         onCommit: async () => {
@@ -101,11 +101,11 @@ export default function AdminNewsPage() {
                 <tr key={item.id} className="border-b border-line last:border-0">
                   <td className="px-4 py-3 font-medium text-ink">
                     <Link to={`/noticias/${item.id}`} className="hover:text-brand hover:underline">
-                      <span lang={contentLang(item.english)}>{content(item.title, item.english?.title)}</span>
+                      <span>{item.title}</span>
                     </Link>
                   </td>
                   <td className="px-4 py-3">
-                    <span lang={contentLang(item.categoryNameEn)}><CategoryBadge slug={item.categorySlug} name={content(item.categoryName, item.categoryNameEn)} /></span>
+                    <span><CategoryBadge slug={item.categorySlug} name={item.categoryName} /></span>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-ink-soft">{formatDate(item.createdAt)}</td>
                   <td className="px-4 py-3">
@@ -128,7 +128,7 @@ export default function AdminNewsPage() {
       <ConfirmDialog
         open={target !== null}
         title={t('adm_news.confirm_title')}
-        message={target ? t('adm_news.confirm_msg', { title: content(target.title, target.english?.title) }) : ''}
+        message={target ? t('adm_news.confirm_msg', { title: target.title }) : ''}
         confirmLabel={t('common.delete')}
         onConfirm={confirmDelete}
         onCancel={() => setTarget(null)}

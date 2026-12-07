@@ -14,22 +14,16 @@ const keywords = z
   .default([])
   .transform((list) => [...new Set(list)]);
 
-const article = z.object({
+export const newsBody = z.object({
   title: z.string().trim().min(5, 'El título debe tener al menos 5 caracteres').max(200, 'Máximo 200 caracteres'),
   content: z.string().trim().min(20, 'El contenido debe tener al menos 20 caracteres'),
   locationName: optionalText(150),
   keywords,
+  imageUrl,
+  categoryId: z.number({ error: 'Elige una categoría' }).int().positive('Elige una categoría'),
+  latitude: coordinate(-90, 90, 'La latitud'),
+  longitude: coordinate(-180, 180, 'La longitud'),
 });
-
-export const newsBody = z
-  .object({
-    ...article.shape,
-    english: article.extend({ keywords: keywords.nullable().optional().transform((value) => value ?? null) }).nullish(),
-    imageUrl,
-    categoryId: z.number({ error: 'Elige una categoría' }).int().positive('Elige una categoría'),
-    latitude: coordinate(-90, 90, 'La latitud'),
-    longitude: coordinate(-180, 180, 'La longitud'),
-  });
 
 export const newsQuery = z.object({
   q: z.string().trim().max(100, 'Máximo 100 caracteres').optional(),

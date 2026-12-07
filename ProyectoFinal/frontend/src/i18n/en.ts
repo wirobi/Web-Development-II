@@ -1,6 +1,5 @@
 import type { Key } from './es';
 
-// Debe traducir todas las claves de es.ts: el tipo Record<Key, string> lo comprueba al compilar.
 export const en: Record<Key, string> = {
   'common.retry': 'Retry',
   'common.cancel': 'Cancel',
@@ -342,11 +341,10 @@ export const en: Record<Key, string> = {
   'form.picker_aria': 'Map to choose the location',
   'form.map_keyboard_hint': 'With the map focused, use the arrow keys to pan and + or − to zoom. Then activate “Use map center”.',
   'form.map_use_center': 'Use map center',
-  'editorial.spanish_field': '{field} (Spanish)',
-  'editorial.english_field': '{field} (English)',
-  'editorial.english': 'English version',
-  'editorial.english_hint': 'Fill in this version to make the content available in both languages.',
-  'editorial.required': 'Complete the English field.',
+  'user.language': 'Account language',
+  'register.language': 'Account language',
+  'register.language_hint': 'This is the language of menus and messages every time you sign in. You can change it later from your account menu. News articles appear in the language they were published in.',
+  'lang.error': 'We could not save your language. Please try again.',
   'editorial.map_zoom_in': 'Zoom in',
   'editorial.map_zoom_out': 'Zoom out',
   'editorial.map_marker': 'Location',

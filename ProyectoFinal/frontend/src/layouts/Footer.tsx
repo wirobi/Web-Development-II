@@ -33,7 +33,7 @@ function External({ href, children }: { href: string; children: ReactNode }) {
 
 export function Footer() {
   const { user } = useAuth();
-  const { t, content, contentLang } = useI18n();
+  const { t } = useI18n();
   const { data: categories } = useFetch(fetchCategories);
   const year = new Date().getFullYear();
 
@@ -95,7 +95,7 @@ export function Footer() {
           {categories?.map((category) => (
             <li key={category.id}>
               <Link to={`/?category=${category.slug}`} className={linkClass}>
-                <span lang={contentLang(category.english)}>{content(category.name, category.english?.name)}</span>
+                <span>{category.name}</span>
               </Link>
             </li>
           ))}

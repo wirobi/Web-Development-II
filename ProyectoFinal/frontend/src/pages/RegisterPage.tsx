@@ -12,9 +12,15 @@ import { useToast } from '../context/ToastContext';
 import { useFetch } from '../hooks/useFetch';
 import type { Key } from '../i18n';
 import { useI18n } from '../i18n/useI18n';
+import type { Lang } from '../i18n';
 import type { RegisterInput } from '../types';
 import { formatMoney } from '../utils/format';
 import { EMPTY_ERRORS, toFormErrors, type FormErrors } from '../utils/forms';
+
+const LANGUAGES: { code: Lang; native: string }[] = [
+  { code: 'es', native: 'Español' },
+  { code: 'en', native: 'English' },
+];
 
 const ACCOUNT_TYPES: { value: RegisterInput['role']; label: Key; description: Key }[] = [
   { value: 'cliente', label: 'register.reader', description: 'register.reader_desc' },
@@ -24,7 +30,7 @@ const ACCOUNT_TYPES: { value: RegisterInput['role']; label: Key; description: Ke
 export default function RegisterPage() {
   const { user, register } = useAuth();
   const { notify } = useToast();
-  const { t, tOr } = useI18n();
+  const { t, tOr, lang, setLang } = useI18n();
   const navigate = useNavigate();
   const plans = useFetch(fetchPlans);
 
@@ -60,7 +66,7 @@ export default function RegisterPage() {
     setErrors(EMPTY_ERRORS);
     setSending(true);
     try {
-      const created = await register({ ...form, role, planId });
+      const created = await register({ ...form, role, planId, language: lang });
       notify({ tone: 'success', title: t('register.ok_title'), message: t('register.ok_msg', { name: created.name.split(' ')[0] ?? '' }) });
       navigate(ROLE_HOME[created.role], { replace: true });
     } catch (error) {
@@ -103,6 +109,19 @@ export default function RegisterPage() {
               </label>
             ))}
           </div>
+        </fieldset>
+
+        <fieldset className="rounded-xl border border-line bg-surface p-6">
+          <legend className="px-1 font-serif text-xl font-bold text-ink">{t('register.language')}</legend>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            {LANGUAGES.map((option) => (
+              <label key={option.code} lang={option.code} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border p-4 ${lang === option.code ? 'border-brand bg-brand-soft' : 'border-line-input'}`}>
+                <input type="radio" name="language" value={option.code} checked={lang === option.code} onChange={() => setLang(option.code)} className="accent-[var(--gn-brand)]" />
+                <span className="font-semibold text-ink">{option.native}</span>
+              </label>
+            ))}
+          </div>
+          <p className="mt-3 text-sm text-ink-soft">{t('register.language_hint')}</p>
         </fieldset>
 
         <fieldset id="planes" className="scroll-mt-24 rounded-xl border border-line bg-surface p-6">

@@ -32,6 +32,8 @@ CREATE TABLE users (
   password_hash VARCHAR(100) NOT NULL,
   role_id       INTEGER NOT NULL REFERENCES roles(id) ON DELETE RESTRICT,
   plan_id       INTEGER REFERENCES subscription_plans(id) ON DELETE SET NULL,
+  -- Idioma de la interfaz elegido por la persona al registrarse. Las noticias se publican en una sola versión.
+  language      VARCHAR(2) NOT NULL DEFAULT 'es' CHECK (language IN ('es', 'en')),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -39,8 +41,7 @@ CREATE TABLE categories (
   id          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name        VARCHAR(60) NOT NULL UNIQUE,
   slug        VARCHAR(80) NOT NULL UNIQUE,
-  description TEXT,
-  english     JSONB
+  description TEXT
 );
 
 -- Se protege el historial editorial al impedir que se retiren autores o categorías con noticias asociadas.
@@ -48,7 +49,6 @@ CREATE TABLE news (
   id            INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   title         VARCHAR(200) NOT NULL,
   content       TEXT NOT NULL,
-  english       JSONB,
   image_url     VARCHAR(500) NOT NULL,
   category_id   INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
   author_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
@@ -102,7 +102,6 @@ CREATE TABLE ads (
                 CHECK (type IN ('ficha', 'anuncio', 'publirreportaje')),
   title         VARCHAR(150) NOT NULL,
   content       TEXT NOT NULL,
-  english       JSONB,
   image_url     VARCHAR(500),
   status        VARCHAR(20) NOT NULL DEFAULT 'pendiente'
                 CHECK (status IN ('pendiente', 'aprobada', 'rechazada')),

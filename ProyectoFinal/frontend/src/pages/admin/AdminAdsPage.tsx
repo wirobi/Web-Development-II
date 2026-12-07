@@ -17,7 +17,7 @@ import { formatDateTime, formatMoney } from '../../utils/format';
 export default function AdminAdsPage() {
   const { data, loading, error, reload } = useFetch(fetchPendingAds);
   const { notify } = useToast();
-  const { t, tOr, content, contentLang } = useI18n();
+  const { t, tOr } = useI18n();
   const [rejecting, setRejecting] = useState<Ad | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -81,8 +81,8 @@ export default function AdminAdsPage() {
                     {ad.advertiserName} · {formatDateTime(ad.createdAt)}
                   </span>
                 </div>
-                <h3 lang={contentLang(ad.english)} className="mt-2 font-serif text-lg font-bold text-ink">{content(ad.title, ad.english?.title)}</h3>
-                <p lang={contentLang(ad.english)} className="mt-1 text-sm text-ink-soft">{content(ad.content, ad.english?.content)}</p>
+                <h3 className="mt-2 font-serif text-lg font-bold text-ink">{ad.title}</h3>
+                <p className="mt-1 text-sm text-ink-soft">{ad.content}</p>
                 <p className="mt-2 text-xs text-ink-soft">
                   {t('adm_ads.meta', { name: tOr(`package.name.${ad.packageName}`, ad.packageName), days: ad.durationDays })}
                   {ad.amount !== null && t('adm_ads.paid', { amount: formatMoney(ad.amount) })}
@@ -104,7 +104,7 @@ export default function AdminAdsPage() {
       <ConfirmDialog
         open={rejecting !== null}
         title={t('adm_ads.confirm_title')}
-        message={rejecting ? t('adm_ads.confirm_msg', { title: content(rejecting.title, rejecting.english?.title) }) : ''}
+        message={rejecting ? t('adm_ads.confirm_msg', { title: rejecting.title }) : ''}
         confirmLabel={t('adm_ads.reject')}
         loading={busyId !== null}
         onConfirm={() => rejecting && review(rejecting.id, 'rechazada')}

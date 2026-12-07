@@ -28,7 +28,6 @@ const article = z.object({
 export const adBody = article.extend({
   packageId: z.number({ error: 'Elige un paquete' }).int().positive('Elige un paquete'),
   type: z.enum(['ficha', 'anuncio', 'publirreportaje'], { error: 'Elige un tipo de contenido válido' }),
-  english: article.nullish(),
   imageUrl: optionalImageUrl,
   card,
 });

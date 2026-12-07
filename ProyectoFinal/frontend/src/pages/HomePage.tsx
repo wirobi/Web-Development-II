@@ -17,14 +17,14 @@ import { formatDate } from '../utils/format';
 import type { News } from '../types';
 
 function BreakingCard({ latest }: { latest: News | undefined }) {
-  const { t, content, contentLang } = useI18n();
+  const { t } = useI18n();
   return (
     <section aria-label={t('home.breaking')} className="flex flex-col justify-between rounded-xl bg-hero-breaking p-4 text-white sm:col-span-2 sm:p-5 md:col-span-1">
       <p className="text-xs font-bold uppercase tracking-wide">{t('home.breaking')}</p>
       {latest ? (
         <div className="mt-2">
-          <Link to={`/noticias/${latest.id}`} lang={contentLang(latest.english)} className="font-serif text-lg font-bold leading-snug sm:text-xl hover:underline">
-            {content(latest.title, latest.english?.title)}
+          <Link to={`/noticias/${latest.id}`} className="font-serif text-lg font-bold leading-snug sm:text-xl hover:underline">
+            {latest.title}
           </Link>
           <p className="mt-1 text-xs text-white/85">{formatDate(latest.createdAt)}</p>
         </div>
@@ -42,7 +42,7 @@ const chip = (active: boolean) =>
 
 export default function HomePage() {
   const [params, setParams] = useSearchParams();
-  const { t, content, contentLang } = useI18n();
+  const { t } = useI18n();
   const q = params.get('q') ?? '';
   const category = params.get('category') ?? '';
   const filtered = Boolean(q || category);
@@ -110,7 +110,7 @@ export default function HomePage() {
       </div>
 
       <section aria-labelledby="noticias" className="mt-10">
-        <div className="relative pb-6">
+        <div className="relative pb-14 sm:pb-6">
           <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 rounded-full bg-linear-to-r from-hero-breaking via-hero-breaking/40 to-transparent" />
           <GlobiSeat />
         <div className="flex items-center gap-3">
@@ -132,7 +132,7 @@ export default function HomePage() {
           </button>
           {categories.data?.map((item) => (
             <button key={item.id} type="button" aria-pressed={category === item.slug} onClick={() => update({ category: item.slug })} className={chip(category === item.slug)}>
-              <span lang={contentLang(item.english)}>{content(item.name, item.english?.name)}</span>
+              <span>{item.name}</span>
             </button>
           ))}
         </div>

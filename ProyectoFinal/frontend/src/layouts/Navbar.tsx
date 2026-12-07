@@ -15,7 +15,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-2 text-sm ${isActive ? 'font-bold text-brand' : 'font-medium text-ink-soft hover:text-ink'}`;
 
 export function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
   const { notify } = useToast();
   const { t } = useI18n();
   const { theme, toggle } = useTheme();
@@ -116,7 +116,7 @@ export function Navbar() {
             </NavLink>
           )}
 
-          <LanguageSwitcher />
+          {!loading && !user && <LanguageSwitcher />}
 
           <button
             type="button"

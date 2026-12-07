@@ -1,11 +1,10 @@
 import type { PoolClient } from 'pg';
 import { query, withTransaction } from '../config/db.js';
-import type { News, NewsTranslation } from '../types/domain.js';
+import type { News } from '../types/domain.js';
 
 export const SELECT_NEWS = `
-  SELECT n.id, n.title, n.content, n.english, n.image_url AS "imageUrl",
+  SELECT n.id, n.title, n.content, n.image_url AS "imageUrl",
          n.category_id AS "categoryId", c.name AS "categoryName", c.slug AS "categorySlug",
-         c.english->>'name' AS "categoryNameEn",
          n.author_id AS "authorId", u.name AS "authorName",
          n.latitude::float8 AS latitude, n.longitude::float8 AS longitude,
          n.location_name AS "locationName",
@@ -25,16 +24,12 @@ export interface NewsFilters {
 // Escapa los comodines de LIKE para que % y _ se busquen como texto literal.
 const toPattern = (text: string) => `%${text.replace(/[\\%_]/g, '\\$&')}%`;
 
-// Busca en ambas versiones para que una consulta siga funcionando al cambiar de idioma.
 export function listNews(filters: NewsFilters): Promise<News[]> {
   return query<News>(
     `${SELECT_NEWS}
      WHERE ($1::text IS NULL OR EXISTS (
        SELECT 1 FROM (
-         VALUES (n.title), (n.content), (n.location_name), (c.name), (c.english->>'name'),
-                (n.english->>'title'), (n.english->>'content'), (n.english->>'locationName')
-         UNION ALL
-         SELECT jsonb_array_elements_text(NULLIF(n.english->'keywords', 'null'::jsonb))
+         VALUES (n.title), (n.content), (n.location_name), (c.name)
          UNION ALL
          SELECT k.name FROM news_keywords nk JOIN keywords k ON k.id = nk.keyword_id
          WHERE nk.news_id = n.id
@@ -63,7 +58,6 @@ export interface NewsInput {
   longitude: number | null;
   locationName: string | null;
   keywords: string[];
-  english?: NewsTranslation | null | undefined;
 }
 
 // El DO UPDATE permite recuperar con RETURNING los identificadores de las palabras que ya existían.
@@ -83,9 +77,9 @@ async function saveKeywords(client: PoolClient, newsId: number, keywords: string
 export function createNews(authorId: number, data: NewsInput): Promise<number> {
   return withTransaction(async (client) => {
     const { rows } = await client.query<{ id: number }>(
-      `INSERT INTO news (title, content, image_url, category_id, author_id, latitude, longitude, location_name, english)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-      [data.title, data.content, data.imageUrl, data.categoryId, authorId, data.latitude, data.longitude, data.locationName, data.english ?? null],
+      `INSERT INTO news (title, content, image_url, category_id, author_id, latitude, longitude, location_name)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+      [data.title, data.content, data.imageUrl, data.categoryId, authorId, data.latitude, data.longitude, data.locationName],
     );
     const id = rows[0]!.id;
     await saveKeywords(client, id, data.keywords);
@@ -93,15 +87,13 @@ export function createNews(authorId: number, data: NewsInput): Promise<number> {
   });
 }
 
-// Omitir english conserva la traducción de una edición anterior. Enviar null la elimina.
 export function updateNews(id: number, data: NewsInput): Promise<boolean> {
   return withTransaction(async (client) => {
     const { rowCount } = await client.query(
       `UPDATE news SET title = $2, content = $3, image_url = $4, category_id = $5,
-                       latitude = $6, longitude = $7, location_name = $8, updated_at = now(),
-                       english = CASE WHEN $9 THEN $10::jsonb ELSE english END
+                       latitude = $6, longitude = $7, location_name = $8, updated_at = now()
        WHERE id = $1`,
-      [id, data.title, data.content, data.imageUrl, data.categoryId, data.latitude, data.longitude, data.locationName, data.english !== undefined, data.english ?? null],
+      [id, data.title, data.content, data.imageUrl, data.categoryId, data.latitude, data.longitude, data.locationName],
     );
     if (!rowCount) return false;
     await saveKeywords(client, id, data.keywords);

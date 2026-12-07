@@ -1,4 +1,3 @@
-// Diccionario base (español). Las claves son la fuente de verdad: en.ts debe traducir todas.
 export const es = {
   'common.retry': 'Reintentar',
   'common.cancel': 'Cancelar',
@@ -340,11 +339,10 @@ export const es = {
   'form.picker_aria': 'Mapa para elegir la ubicación',
   'form.map_keyboard_hint': 'Con el foco en el mapa, usa las flechas para moverlo y + o − para cambiar el zoom. Luego activa «Usar centro del mapa».',
   'form.map_use_center': 'Usar centro del mapa',
-  'editorial.spanish_field': '{field} (español)',
-  'editorial.english_field': '{field} (inglés)',
-  'editorial.english': 'Versión en inglés',
-  'editorial.english_hint': 'Completa esta versión para que el contenido esté disponible en ambos idiomas.',
-  'editorial.required': 'Completa el campo en inglés.',
+  'user.language': 'Idioma de la cuenta',
+  'register.language': 'Idioma de la cuenta',
+  'register.language_hint': 'Es el idioma de los menús y mensajes cada vez que inicies sesión. Puedes cambiarlo después desde el menú de tu cuenta. Las noticias se muestran en el idioma en que se publicaron.',
+  'lang.error': 'No pudimos guardar tu idioma. Inténtalo de nuevo.',
   'editorial.map_zoom_in': 'Acercar',
   'editorial.map_zoom_out': 'Alejar',
   'editorial.map_marker': 'Ubicación',

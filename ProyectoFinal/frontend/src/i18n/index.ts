@@ -8,7 +8,6 @@ const STORAGE_KEY = 'globalnews-lang';
 const DICTIONARIES: Record<Lang, Record<Key, string>> = { es, en };
 const LOCALES: Record<Lang, string> = { es: 'es-CR', en: 'en-US' };
 
-// Prioriza la elección guardada; si no hay, usa el idioma del navegador (inglés o español por defecto).
 function detect(): Lang {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved === 'es' || saved === 'en') return saved;

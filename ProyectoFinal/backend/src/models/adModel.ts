@@ -1,10 +1,10 @@
 import { query, withTransaction } from '../config/db.js';
-import type { Ad, AdPackage, AdStatus, AdType, ArticleTranslation, PublicAd } from '../types/domain.js';
+import type { Ad, AdPackage, AdStatus, AdType, PublicAd } from '../types/domain.js';
 
 const SELECT_AD = `
   SELECT a.id, a.advertiser_id AS "advertiserId", u.name AS "advertiserName",
          a.package_id AS "packageId", p.name AS "packageName", p.duration_days AS "durationDays",
-         a.type, a.title, a.content, a.english, a.image_url AS "imageUrl", a.status,
+         a.type, a.title, a.content, a.image_url AS "imageUrl", a.status,
          a.reviewed_at AS "reviewedAt", a.created_at AS "createdAt",
          pay.amount::float8 AS amount, pay.card_last4 AS "cardLast4"
   FROM ads a
@@ -33,7 +33,6 @@ export interface AdInput {
   title: string;
   content: string;
   imageUrl: string | null;
-  english?: ArticleTranslation | null | undefined;
 }
 
 // La transacción evita que quede una pauta registrada si falla el pago simulado.
@@ -45,9 +44,9 @@ export function createAdWithPayment(
 ): Promise<number> {
   return withTransaction(async (client) => {
     const { rows } = await client.query<{ id: number }>(
-      `INSERT INTO ads (advertiser_id, package_id, type, title, content, image_url, english)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-      [advertiserId, data.packageId, data.type, data.title, data.content, data.imageUrl, data.english ?? null],
+      `INSERT INTO ads (advertiser_id, package_id, type, title, content, image_url)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      [advertiserId, data.packageId, data.type, data.title, data.content, data.imageUrl],
     );
     const adId = rows[0]!.id;
     await client.query('INSERT INTO payments (ad_id, amount, card_last4) VALUES ($1, $2, $3)', [
@@ -74,7 +73,7 @@ export const listPendingAds = () =>
 // La vigencia empieza con la aprobación para que la espera de la revisión no consuma días del paquete.
 export const listApprovedAds = () =>
   query<PublicAd>(
-    `SELECT a.id, u.name AS "advertiserName", a.type, a.title, a.content, a.english, a.image_url AS "imageUrl"
+    `SELECT a.id, u.name AS "advertiserName", a.type, a.title, a.content, a.image_url AS "imageUrl"
      FROM ads a
      JOIN users u ON u.id = a.advertiser_id
      JOIN ad_packages p ON p.id = a.package_id

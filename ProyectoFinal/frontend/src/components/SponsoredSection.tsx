@@ -7,9 +7,8 @@ import { InfoBadge } from './Badge';
 
 export function SponsoredSection() {
   const { user } = useAuth();
-  const { t, content, contentLang } = useI18n();
+  const { t } = useI18n();
   const { data } = useFetch(fetchApprovedAds);
-  // El plan Max incluye la portada sin contenido patrocinado.
   if (user?.adFree || !data || data.length === 0) return null;
 
   return (
@@ -26,8 +25,8 @@ export function SponsoredSection() {
             {ad.imageUrl && <NewsImage src={ad.imageUrl} className="h-36 w-full" />}
             <div className="flex flex-1 flex-col gap-2 p-4">
               <InfoBadge>{t(`ad.type.${ad.type}` as const)}</InfoBadge>
-              <h3 lang={contentLang(ad.english)} className="font-serif text-lg font-bold text-ink">{content(ad.title, ad.english?.title)}</h3>
-              <p lang={contentLang(ad.english)} className="text-sm text-ink-soft">{content(ad.content, ad.english?.content)}</p>
+              <h3 className="font-serif text-lg font-bold text-ink">{ad.title}</h3>
+              <p className="text-sm text-ink-soft">{ad.content}</p>
               <p className="mt-auto text-xs text-ink-soft">{t('sponsored.by', { name: ad.advertiserName })}</p>
             </div>
           </article>

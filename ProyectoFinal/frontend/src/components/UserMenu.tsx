@@ -1,6 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { errorMessage } from '../api/client';
 import { ROLE_HOME } from '../config';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { useI18n } from '../i18n/useI18n';
 import type { User } from '../types';
 import { initialsOf } from '../utils/format';
@@ -16,6 +20,8 @@ interface Props {
 
 export function UserMenu({ user, onLogout, onNavigate }: Props) {
   const { t } = useI18n();
+  const { changeLanguage } = useAuth();
+  const { notify } = useToast();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -90,6 +96,18 @@ export function UserMenu({ user, onLogout, onNavigate }: Props) {
               <dd className="mt-0.5 font-bold text-ink">{user.planName ?? t('user.no_plan')}</dd>
             </div>
           </dl>
+
+          <div className="mx-3 mb-2 flex items-center justify-between gap-3">
+            <span className="text-xs text-ink-soft">{t('user.language')}</span>
+            <LanguageSwitcher
+              className=""
+              onSelect={(language) =>
+                changeLanguage(language).catch((error: unknown) =>
+                  notify({ tone: 'error', title: t('lang.error'), message: errorMessage(error) }),
+                )
+              }
+            />
+          </div>
 
           {user.role !== 'cliente' && (
             <Link

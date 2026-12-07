@@ -2,7 +2,6 @@ import type { Request } from 'express';
 
 export type Lang = 'es' | 'en';
 
-// El catálogo permite traducir los errores sin acoplar controladores y validadores al idioma de la petición.
 const EN: Record<string, string> = {
   'Datos de entrada inválidos': 'Invalid input data',
   'El JSON enviado está mal formado': 'The submitted JSON is malformed',
@@ -46,6 +45,7 @@ const EN: Record<string, string> = {
   'La contraseña debe incluir al menos una letra': 'The password must include at least one letter',
   'La contraseña debe incluir al menos un número': 'The password must include at least one number',
   'Elige un tipo de cuenta válido': 'Choose a valid account type',
+  'Elige un idioma válido': 'Choose a valid language',
   'Elige un plan': 'Choose a plan',
   'Ingresa tu contraseña': 'Enter your password',
   'El identificador debe ser un número': 'The identifier must be a number',

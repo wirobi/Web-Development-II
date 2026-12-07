@@ -5,7 +5,7 @@ import { getLocale } from '../i18n';
 import { useI18n } from '../i18n/useI18n';
 
 export function BreakingTicker({ news }: { news: News[] | null }) {
-  const { t, lang, content, contentLang } = useI18n();
+  const { t, lang } = useI18n();
   const today = new Intl.DateTimeFormat(getLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
   const items = (news ?? []).slice(0, 8);
   const track = useMarqueeDuration<HTMLUListElement>(MARQUEE_SPEED.headlines, [items.length, lang]);
@@ -23,8 +23,8 @@ export function BreakingTicker({ news }: { news: News[] | null }) {
             {/* La segunda copia solo sirve para el bucle visual: se oculta a lectores de pantalla y al foco. */}
             {[...items, ...items].map((n, i) => (
               <li key={`${n.id}-${i}`} aria-hidden={i >= items.length || undefined} className="flex items-center whitespace-nowrap">
-                <Link to={`/noticias/${n.id}`} lang={contentLang(n.english)} tabIndex={i >= items.length ? -1 : undefined} className="px-4 py-2 text-sm font-medium hover:text-white/80">
-                  {content(n.title, n.english?.title)}
+                <Link to={`/noticias/${n.id}`} tabIndex={i >= items.length ? -1 : undefined} className="px-4 py-2 text-sm font-medium hover:text-white/80">
+                  {n.title}
                 </Link>
                 <span aria-hidden="true" className="text-hero-breaking">◆</span>
               </li>

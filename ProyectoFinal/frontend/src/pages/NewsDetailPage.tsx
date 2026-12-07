@@ -15,7 +15,7 @@ const MapView = lazy(() => import('../components/MapView'));
 
 export default function NewsDetailPage() {
   const { id } = useParams();
-  const { t, content, contentLang } = useI18n();
+  const { t } = useI18n();
   const { data: news, loading, error, reload } = useFetch((signal) => fetchNewsById(Number(id), signal), [id]);
 
   if (loading) return <Skeleton className="mx-auto h-96 max-w-3xl" />;
@@ -37,9 +37,9 @@ export default function NewsDetailPage() {
     );
   }
 
-  const title = content(news.title, news.english?.title);
-  const place = content(news.locationName, news.english?.locationName);
-  const keywords = content(news.keywords, news.english?.keywords);
+  const title = news.title;
+  const place = news.locationName;
+  const keywords = news.keywords;
 
   return (
     <article className="mx-auto max-w-3xl">
@@ -47,17 +47,17 @@ export default function NewsDetailPage() {
         &larr; {t('news.back')}
       </Link>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <span lang={contentLang(news.categoryNameEn)}><CategoryBadge slug={news.categorySlug} name={content(news.categoryName, news.categoryNameEn)} /></span>
+        <span><CategoryBadge slug={news.categorySlug} name={news.categoryName} /></span>
         <span className="text-sm text-ink-soft">
           {t('news.by', { date: formatDate(news.createdAt), author: news.authorName })}
         </span>
         <SaveButton news={news} showLabel className="ml-auto" />
       </div>
-      <h1 lang={contentLang(news.english)} className="mt-3 font-serif text-3xl font-bold leading-tight text-ink sm:text-4xl">{title}</h1>
+      <h1 className="mt-3 font-serif text-3xl font-bold leading-tight text-ink sm:text-4xl">{title}</h1>
       {news.imageUrl && <NewsImage src={news.imageUrl} fit="contain" className="mt-6 h-64 w-full rounded-xl sm:h-[28rem]" />}
 
-      <div lang={contentLang(news.english)} className="mt-6 space-y-4 text-lg leading-relaxed text-ink">
-        {content(news.content, news.english?.content).split(/\n+/).map((paragraph, index) => (
+      <div className="mt-6 space-y-4 text-lg leading-relaxed text-ink">
+        {news.content.split(/\n+/).map((paragraph, index) => (
           <p key={index}>{paragraph}</p>
         ))}
       </div>
@@ -65,7 +65,7 @@ export default function NewsDetailPage() {
       {keywords.length > 0 && (
         <ul className="mt-6 flex flex-wrap gap-2" aria-label={t('news.keywords')}>
           {keywords.map((keyword) => (
-            <li key={keyword} lang={contentLang(news.english?.keywords)}>
+            <li key={keyword}>
               <Link to={`/?q=${encodeURIComponent(keyword)}`} className="inline-flex min-h-11 items-center rounded-full border border-line-input px-4 text-sm text-ink hover:bg-brand-soft">
                 #{keyword}
               </Link>

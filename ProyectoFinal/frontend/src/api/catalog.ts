@@ -1,11 +1,11 @@
-import type { Category, CategoryTranslation, News, NewsInput, Plan } from '../types';
+import type { Category, News, NewsInput, Plan } from '../types';
 import { api } from './client';
 
 export const fetchPlans = (signal?: AbortSignal) => api<{ plans: Plan[] }>('/plans', { ...(signal && { signal }) }).then((r) => r.plans);
 
 export const fetchCategories = (signal?: AbortSignal) =>
   api<{ categories: Category[] }>('/categories', { ...(signal && { signal }) }).then((r) => r.categories);
-export const saveCategory = (data: CategoryTranslation & { english?: CategoryTranslation | null }, id?: number) =>
+export const saveCategory = (data: { name: string; description: string | null }, id?: number) =>
   api<{ category: Category }>(id ? `/categories/${id}` : '/categories', { method: id ? 'PUT' : 'POST', body: data });
 export const deleteCategory = (id: number) => api<void>(`/categories/${id}`, { method: 'DELETE' });
 

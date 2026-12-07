@@ -19,14 +19,14 @@ import { EMPTY_ERRORS, toFormErrors, type FormErrors } from '../utils/forms';
 const TYPES: AdType[] = ['ficha', 'anuncio', 'publirreportaje'];
 
 const EMPTY_FORM = {
-  type: 'anuncio' as AdType, title: '', content: '', titleEn: '', contentEn: '',
+  type: 'anuncio' as AdType, title: '', content: '',
   imageUrl: '', holder: '', number: '', expiry: '', cvv: '',
 };
 
 export default function AdvertiserPage() {
   const { user } = useAuth();
   const { notify } = useToast();
-  const { t, tOr, content, contentLang } = useI18n();
+  const { t, tOr } = useI18n();
   const packages = useFetch(fetchPackages);
   const myAds = useFetch(fetchMyAds);
 
@@ -45,9 +45,6 @@ export default function AdvertiserPage() {
     if (packageId === null) fields['packageId'] = t('val.package');
     if (form.title.trim().length < 3) fields['title'] = t('val.title3');
     if (form.content.trim().length < 10) fields['content'] = t('val.content10');
-    const english = { title: form.titleEn.trim(), content: form.contentEn.trim() };
-    if (english.title.length < 3) fields['english.title'] = t('val.title3');
-    if (english.content.length < 10) fields['english.content'] = t('val.content10');
     if (form.holder.trim().length < 2) fields['holder'] = t('val.holder');
     if (!/^\d{16}$/.test(form.number.replace(/[\s-]/g, ''))) fields['number'] = t('val.card');
     if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(form.expiry)) fields['expiry'] = t('val.expiry');
@@ -64,7 +61,6 @@ export default function AdvertiserPage() {
         type: form.type,
         title: form.title,
         content: form.content,
-        english,
         imageUrl: form.imageUrl.trim() || null,
         card: { holder: form.holder, number: form.number, expiry: form.expiry, cvv: form.cvv },
       });
@@ -125,14 +121,8 @@ export default function AdvertiserPage() {
               </option>
             ))}
           </SelectField>
-          <TextField name="title" label={t('editorial.spanish_field', { field: t('adv.title_field') })} value={form.title} onChange={set('title')} error={errors.fields['title']} maxLength={150} />
-          <TextAreaField name="content" label={t('editorial.spanish_field', { field: t('adv.content') })} value={form.content} onChange={set('content')} error={errors.fields['content']} />
-          <fieldset className="space-y-3">
-            <legend className="font-semibold text-ink">{t('editorial.english')}</legend>
-            <p className="text-sm text-ink-soft">{t('editorial.english_hint')}</p>
-            <TextField required name="english.title" label={t('editorial.english_field', { field: t('adv.title_field') })} value={form.titleEn} onChange={set('titleEn')} error={errors.fields['english.title']} maxLength={150} />
-            <TextAreaField required name="english.content" label={t('editorial.english_field', { field: t('adv.content') })} value={form.contentEn} onChange={set('contentEn')} error={errors.fields['english.content']} />
-          </fieldset>
+          <TextField name="title" label={t('adv.title_field')} value={form.title} onChange={set('title')} error={errors.fields['title']} maxLength={150} />
+          <TextAreaField name="content" label={t('adv.content')} value={form.content} onChange={set('content')} error={errors.fields['content']} />
           <TextField name="imageUrl" label={t('adv.image')} type="url" value={form.imageUrl} onChange={set('imageUrl')} error={errors.fields['imageUrl']} hint={t('adv.image_hint')} />
           {form.imageUrl.trim() && <NewsImage src={form.imageUrl.trim()} className="h-32 w-full max-w-xs rounded-lg" />}
         </section>
@@ -183,7 +173,7 @@ export default function AdvertiserPage() {
                   <InfoBadge>{t(`ad.type.${ad.type}` as const)}</InfoBadge>
                   <StatusBadge status={ad.status} />
                 </div>
-                <h3 lang={contentLang(ad.english)} className="mt-2 font-serif text-lg font-bold text-ink">{content(ad.title, ad.english?.title)}</h3>
+                <h3 className="mt-2 font-serif text-lg font-bold text-ink">{ad.title}</h3>
                 <p className="text-sm text-ink-soft">
                   {t('adv.meta', { name: tOr(`package.name.${ad.packageName}`, ad.packageName), date: formatDateTime(ad.createdAt) })}
                   {ad.amount !== null && ` · ${formatMoney(ad.amount)}`}
