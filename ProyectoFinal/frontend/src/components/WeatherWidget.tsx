@@ -10,7 +10,7 @@ export function WeatherWidget() {
   const { t } = useI18n();
 
   return (
-    <section aria-label={t('weather.label')} className="rounded-xl bg-hero-tile p-5 text-white">
+    <section aria-label={t('weather.label')} className="rounded-xl bg-hero-tile p-4 sm:p-5 text-white">
       <h2 className="text-xs font-semibold uppercase tracking-wide text-white/80">{t('weather.title')}</h2>
       {loading && (
         <div className="mt-3 space-y-2">
@@ -29,7 +29,7 @@ export function WeatherWidget() {
       {data && !loading && !error && (
         <div className="mt-2 flex items-center justify-between gap-3">
           <div>
-            <p className="font-serif text-4xl font-bold">{Math.round(data.temperature)}°C</p>
+            <p className="font-serif text-3xl sm:text-4xl font-bold">{Math.round(data.temperature)}°C</p>
             <p className="text-sm">{t(weatherKind(data.code).label)} · {t('weather.wind', { speed: Math.round(data.windSpeed) })}</p>
             <p className="mt-1 text-xs text-white/80">{WEATHER_PLACE.name}</p>
           </div>

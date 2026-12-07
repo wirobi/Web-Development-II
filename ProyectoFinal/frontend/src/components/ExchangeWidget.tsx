@@ -9,7 +9,7 @@ export function ExchangeWidget() {
   const { t } = useI18n();
 
   return (
-    <section aria-label={t('exchange.title')} className="rounded-xl border border-white/25 bg-white/15 p-5 text-white">
+    <section aria-label={t('exchange.title')} className="rounded-xl border border-white/25 bg-white/15 p-4 sm:p-5 text-white">
       <h2 className="text-xs font-semibold uppercase tracking-wide text-white/80">{t('exchange.title')}</h2>
       {loading && (
         <div className="mt-3 space-y-2">
@@ -27,7 +27,7 @@ export function ExchangeWidget() {
       )}
       {data && !loading && !error && (
         <div className="mt-2">
-          <p className="font-serif text-4xl font-bold">{formatMoney(data.rate, 'CRC')}</p>
+          <p className="font-serif text-3xl sm:text-4xl font-bold">{formatMoney(data.rate, 'CRC')}</p>
           <p className="text-sm">{t('exchange.per')}</p>
           <p className="mt-1 text-xs text-white/80">{t('exchange.updated', { date: formatDateTime(data.updatedAt) })}</p>
         </div>

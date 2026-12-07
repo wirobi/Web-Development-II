@@ -19,11 +19,11 @@ import type { News } from '../types';
 function BreakingCard({ latest }: { latest: News | undefined }) {
   const { t, content, contentLang } = useI18n();
   return (
-    <section aria-label={t('home.breaking')} className="flex flex-col justify-between rounded-xl bg-hero-breaking p-5 text-white">
+    <section aria-label={t('home.breaking')} className="flex flex-col justify-between rounded-xl bg-hero-breaking p-4 text-white sm:col-span-2 sm:p-5 md:col-span-1">
       <p className="text-xs font-bold uppercase tracking-wide">{t('home.breaking')}</p>
       {latest ? (
         <div className="mt-2">
-          <Link to={`/noticias/${latest.id}`} lang={contentLang(latest.english)} className="font-serif text-xl font-bold leading-snug hover:underline">
+          <Link to={`/noticias/${latest.id}`} lang={contentLang(latest.english)} className="font-serif text-lg font-bold leading-snug sm:text-xl hover:underline">
             {content(latest.title, latest.english?.title)}
           </Link>
           <p className="mt-1 text-xs text-white/85">{formatDate(latest.createdAt)}</p>
@@ -80,7 +80,7 @@ export default function HomePage() {
 
   return (
     <div>
-      <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-hero-from to-hero-to p-6 text-hero-on sm:p-8 lg:p-10 2xl:p-14">
+      <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-hero-from to-hero-to p-5 text-hero-on sm:p-8 lg:p-10 2xl:p-14">
         <NewsTicker news={latest.data} />
         <div className="relative">
           <h1 className="max-w-2xl font-serif text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl 2xl:max-w-4xl 2xl:text-6xl">{t('home.hero_title')}</h1>
@@ -95,14 +95,14 @@ export default function HomePage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('home.search_placeholder')}
-              className="min-h-11 flex-1 rounded-lg border border-white/30 bg-white px-4 text-slate-900 placeholder:text-slate-500"
+              className="min-h-11 min-w-0 flex-1 rounded-lg border border-white/30 bg-white px-4 text-base text-slate-900 placeholder:text-slate-500"
             />
             <Button type="submit" className="bg-hero-breaking text-white hover:bg-hero-breaking/90">
               {t('home.search_btn')}
             </Button>
           </form>
         </div>
-        <div className="relative mt-4 grid gap-4 md:grid-cols-3 lg:mt-8">
+        <div className="relative mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:mt-8">
           <BreakingCard latest={latest.data?.[0]} />
           <WeatherWidget />
           <ExchangeWidget />
