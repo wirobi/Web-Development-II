@@ -9,6 +9,7 @@ dist/
 !.env.example
 *.pem
 *.key
+.vercel/
 
 # Archivos subidos por los usuarios en desarrollo
 backend/uploads/
