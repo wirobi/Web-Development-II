@@ -28,6 +28,12 @@ Es el proyecto final del curso **Programación en Ambiente Web II (ISW-621)** de
 
 ---
 
+## Dale un vistazo al proyecto
+
+Puedes ver nuestro proyecto aquí: [GlobalNews en Vercel](https://globalnews-delta-sand.vercel.app/)
+
+---
+
 ## Funcionalidades
 
 | Módulo | Qué hace |
@@ -201,9 +207,20 @@ DB_NAME=globalnews_test npm test
 
 En PowerShell, la última línea es `$env:DB_NAME='globalnews_test'; npm test`.
 
+### Comandos
+
+| Script | Acción |
+| --- | --- |
+| `npm run dev` | API con recarga automática y frontend con Vite en paralelo |
+| `npm run build` | Compila la API en `backend/dist/` y el frontend en `frontend/dist/` |
+| `npm start` | Ejecuta la API compilada |
+| `npm run typecheck` | Verifica los tipos de ambos proyectos (incluidas las pruebas) sin generar archivos |
+| `npm test` | Pruebas de integración de la API (requiere `DB_NAME` terminado en `_test`) |
+| `npm audit` | Consulta el registro de npm por vulnerabilidades de dependencias |
+
 ---
 
-## API
+### API del proyecto
 
 Las respuestas de error incluyen `error.message`. Cuando hay errores de validación, también pueden incluir `error.details` con mensajes por campo.
 
@@ -231,38 +248,11 @@ Las respuestas de error incluyen `error.message`. Cuando hay errores de validaci
 
 ---
 
-## Capturas
+## Estado del proyecto
 
-| Portada con widgets | Selector de ubicación |
-| --- | --- |
-| ![Portada](docs/capturas-guia/01-portada.jpg) | ![Selector de ubicación](docs/capturas-guia/06-ubicacion-admin.jpg) |
+El portal incluye los flujos de lectura, publicación de noticias y revisión de pauta con pago simulado. El recorrido por cada perfil está en el [manual de usuario en PDF](docs/Manual-de-usuario-GlobalNews.pdf).
 
-| Panel del anunciante | Revisión de pauta |
-| --- | --- |
-| ![Paquetes de pauta](docs/capturas-guia/04-panel-anunciante.jpg) | ![Revisión de pauta](docs/capturas-guia/07-revision-editorial.jpg) |
-
-Consulta el [manual de usuario en PDF](docs/Manual-de-usuario-GlobalNews.pdf).
-
-## Comandos
-
-| Script | Acción |
-| --- | --- |
-| `npm run dev` | API con recarga automática y frontend con Vite en paralelo |
-| `npm run build` | Compila la API en `backend/dist/` y el frontend en `frontend/dist/` |
-| `npm start` | Ejecuta la API compilada |
-| `npm run typecheck` | Verifica los tipos de ambos proyectos (incluidas las pruebas) sin generar archivos |
-| `npm test` | Pruebas de integración de la API (requiere `DB_NAME` terminado en `_test`) |
-| `npm audit` | Consulta el registro de npm por vulnerabilidades de dependencias |
-
----
-
-## Despliegue de demostración
-
-La [guía de despliegue](docs/despliegue.md) documenta un proyecto de Vercel Hobby con Neon Free, una base separada con datos ficticios y una cuenta administrativa privada. Inicializa primero tu base siguiendo esa guía. Luego abre [Desplegar GlobalNews en Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwirobi%2FWeb-Development-II%2Ftree%2Fmain%2FProyectoFinal&env=DATABASE_URL,JWT_SECRET&project-name=globalnews) e introduce la conexión y el secreto de sesión de tu instancia.
-
-## Alcance académico
-
-El flujo de pauta registra pagos simulados. Las imágenes se indican mediante URL. Usa datos ficticios para probar la compra de pauta.
+Para alojar tu propia instancia, sigue la [guía de despliegue en Vercel con PostgreSQL](docs/despliegue.md).
 
 ---
 
