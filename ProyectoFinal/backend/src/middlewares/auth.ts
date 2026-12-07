@@ -17,11 +17,14 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
   next();
 };
 
-// Debe ir después de requireAuth: depende de req.user.
 export const requireRole =
   (...roles: Role[]): RequestHandler =>
   (req, _res, next) => {
-    if (!req.user || !roles.includes(req.user.role)) {
+    if (!req.user) {
+      next(new HttpError(401, 'Debes iniciar sesión'));
+      return;
+    }
+    if (!roles.includes(req.user.role)) {
       next(new HttpError(403, 'No tienes permiso para esta acción'));
       return;
     }

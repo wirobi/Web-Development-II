@@ -4,7 +4,6 @@ import { env } from '../config/env.js';
 
 export const COOKIE_NAME = 'token';
 
-// La cookie exige HTTPS en producción y permite probar la sesión por HTTP en local.
 const cookieOptions = {
   httpOnly: true,
   sameSite: 'lax',

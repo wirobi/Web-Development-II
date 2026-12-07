@@ -20,7 +20,6 @@ const envSchema = z
     path: ['DATABASE_URL'],
   });
 
-// Detiene el arranque si falta una variable, en lugar de fallar en la primera petición.
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {

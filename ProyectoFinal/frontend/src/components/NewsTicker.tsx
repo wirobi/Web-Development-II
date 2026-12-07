@@ -5,7 +5,6 @@ import { MARQUEE_SPEED, useMarqueeDuration } from '../hooks/useMarqueeDuration';
 const WIDE = /\/\d+px-([^/]+)$/;
 const MAX_COVERS = 8;
 
-// Pide primero la versión de 1280px y, si no existe, usa la URL original.
 function Cover({ url }: { url: string }) {
   const [hd, setHd] = useState(true);
   const [portrait, setPortrait] = useState(false);

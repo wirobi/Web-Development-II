@@ -17,7 +17,6 @@ export function ConfirmDialog({ open, title, message, confirmLabel, loading = fa
   const { t } = useI18n();
   const id = useId();
 
-  // El elemento <dialog> nativo se abre y cierra por API; se sincroniza con la prop open.
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -28,7 +27,6 @@ export function ConfirmDialog({ open, title, message, confirmLabel, loading = fa
   return (
     <dialog
       ref={ref}
-      // Escape dispara cancel: se delega en onCancel para que el padre controle el estado.
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-message`}
       onCancel={(event) => {

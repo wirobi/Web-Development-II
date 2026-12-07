@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from 'react';
 type Theme = 'light' | 'dark';
 const KEY = 'globalnews-theme';
 
-// Prioriza la elección guardada; si no hay, sigue la preferencia del sistema.
 const initialTheme = (): Theme => {
   const saved = localStorage.getItem(KEY);
   if (saved === 'light' || saved === 'dark') return saved;

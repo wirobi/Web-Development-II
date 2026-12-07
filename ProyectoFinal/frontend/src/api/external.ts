@@ -12,7 +12,6 @@ export interface ExchangeData {
   updatedAt: string;
 }
 
-// Los widgets externos muestran un mensaje amable si la API falla; el detalle técnico no se expone al usuario.
 export async function fetchWeather(signal?: AbortSignal): Promise<WeatherData> {
   const { latitude, longitude } = WEATHER_PLACE;
   const url =

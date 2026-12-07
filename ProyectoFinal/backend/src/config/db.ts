@@ -19,7 +19,6 @@ pool.on('error', (error) => {
   console.error('Error en una conexión inactiva de PostgreSQL:', error.message);
 });
 
-// Permite que los modelos reciban el pool o un cliente de transacción indistintamente.
 export interface Queryable {
   query<R extends QueryResultRow>(text: string, values?: unknown[]): Promise<QueryResult<R>>;
 }

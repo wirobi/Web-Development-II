@@ -36,7 +36,6 @@ export async function api<T>(path: string, options: { method?: string; body?: un
     throw new ApiError(0, t('err.connect'));
   }
 
-  // El estado 204 se resuelve antes de parsear porque su cuerpo está vacío.
   if (response.status === 204) return undefined as T;
 
   const data: unknown = await response.json().catch(() => null);

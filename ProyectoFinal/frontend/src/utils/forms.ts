@@ -5,7 +5,6 @@ export interface FormErrors {
   general: string | null;
 }
 
-// Convierte un error de la API en mensajes por campo (primer mensaje de cada uno) o en un mensaje general.
 export function toFormErrors(error: unknown): FormErrors {
   if (error instanceof ApiError && error.details) {
     const fields: Record<string, string> = {};

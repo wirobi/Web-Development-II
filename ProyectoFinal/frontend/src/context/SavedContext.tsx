@@ -7,7 +7,6 @@ import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 
 interface SavedValue {
-  // Solo los lectores (rol cliente) pueden guardar noticias.
   enabled: boolean;
   news: News[] | null;
   loading: boolean;
@@ -32,7 +31,6 @@ export function SavedProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
-  // Carga la lista al iniciar sesión y la limpia al salir. Con el plan Free no hay nada que consultar.
   useEffect(() => {
     if (!enabled || limit === 0) {
       setNews(enabled ? [] : null);

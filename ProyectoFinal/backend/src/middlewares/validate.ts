@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { langOf } from '../i18n/messages.js';
 import { HttpError } from '../utils/httpError.js';
 
-// La configuración por petición evita que las validaciones simultáneas compartan el idioma seleccionado.
+// El idioma inglés se pasa en cada safeParse: cambiar z.config por petición lo compartiría entre validaciones simultáneas.
 z.config(z.locales.es());
 const englishDefaults = z.locales.en().localeError;
 
