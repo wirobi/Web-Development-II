@@ -40,14 +40,14 @@ Para probar los perfiles de lector y anunciante, usa las cuentas de la sección 
 
 | Módulo | Qué hace |
 | --- | --- |
-| **Autenticación** | Registro con plan, contraseñas protegidas con hash bcrypt, sesión en cookie y límite de 20 intentos de inicio de sesión por IP cada 15 minutos. |
-| **Idiomas** | Los visitantes cambian la interfaz con el selector ES / EN y su elección se guarda en el navegador. Quien se registra elige el idioma de su cuenta, que se aplica en cada inicio de sesión y se cambia desde el menú de la cuenta; a los usuarios con sesión no se les muestra el selector. Las noticias, categorías y pautas se publican en una sola versión y se muestran en el idioma en que se escribieron. Los errores de la API siguen el idioma de la petición. |
-| **Planes** | Sin vigencia ni cobro. Free es de solo lectura; Pro permite guardar hasta 10 noticias; Max las guarda sin límite y oculta la sección "Patrocinado". Buscar, filtrar, el mapa y los widgets están en todos los planes. Los paquetes de pauta (Básico, Estándar y Premium) son un catálogo distinto, para anunciantes. |
+| **Autenticación** | Registro de lector con plan y registro de anunciante aparte, contraseñas protegidas con hash bcrypt, sesión en cookie y límite de 20 intentos de inicio de sesión por IP cada 15 minutos. |
+| **Idiomas** | Los visitantes cambian la interfaz con el selector ES / EN y su elección se guarda en el navegador. Quien se registra elige el idioma de su cuenta, que se aplica en cada inicio de sesión y se cambia en *Ajustes de cuenta*; a los usuarios con sesión no se les muestra el selector. Las noticias, categorías y pautas se publican en una sola versión y se muestran en el idioma en que se escribieron. Los errores de la API siguen el idioma de la petición. |
+| **Planes** | Solo para lectores. Free es de solo lectura; Pro permite guardar hasta 10 noticias; Max las guarda sin límite y oculta la sección "Patrocinado". Pro y Max se pagan con un pago simulado al registrarse o al mejorar el plan, con comprobante e historial de pagos. Bajar de plan es inmediato, sin reembolso, y se bloquea (409) si las noticias guardadas no caben en el nuevo plan. Buscar, filtrar, el mapa y los widgets están en todos los planes. |
 | **Roles** | Cliente, Cliente Publicitario y Administrador. La API consulta el rol actual en cada solicitud protegida. |
 | **Noticias** | Título, contenido, categoría, palabras clave, portada y ubicación en el mapa. El administrador puede elegir el punto con clic o teclado. |
 | **Búsqueda y filtros** | Búsqueda por palabras clave y filtro dinámico por categoría. |
 | **Administración** | CRUD completo de noticias y categorías, y revisión de las publicaciones de pauta pendientes. |
-| **Pauta publicitaria** | El anunciante elige un paquete, prepara una ficha de negocio, anuncio o publirreportaje y registra un pago simulado. Tras aprobarse, el anuncio aparece en *Patrocinado* durante la vigencia del paquete. |
+| **Pauta publicitaria** | El anunciante elige un paquete, prepara una ficha de negocio, anuncio o publirreportaje y registra un pago simulado. Tras aprobarse, el anuncio aparece en *Patrocinado* durante la vigencia del paquete; si se rechaza, el pago se marca como reembolsado. Los anunciantes no tienen plan de suscripción. |
 | **Widgets informativos** | Clima (Open-Meteo) y tipo de cambio USD/CRC (open.er-api.com) en la portada, con estados de carga y error que no afectan la navegación. |
 | **Manejo de errores** | Validación de entradas y manejo centralizado de respuestas, incluidos conflictos (409) y exceso de intentos de inicio de sesión (429). |
 
@@ -167,7 +167,7 @@ psql -U postgres -d globalnews -f backend/database/seed.sql
 
 `schema.sql` borra y vuelve a crear las tablas, así que se puede ejecutar de nuevo para reiniciar los datos.
 
-Para actualizar una base existente, ejecuta las migraciones `002_login_rate_limits.sql` y `003_user_language.sql` en orden (la `001` solo aplica a bases creadas antes de que el contenido dejara de traducirse). Conservan los datos actuales. La segunda crea el registro temporal de intentos de inicio de sesión y la tercera añade el idioma de cada cuenta. En Windows, usa `Copy-Item backend/.env.example backend/.env` y ajusta la ruta a `psql.exe` si PostgreSQL no está en el PATH.
+Para actualizar una base existente, ejecuta las migraciones `002_login_rate_limits.sql`, `003_user_language.sql`, `004_user_plan.sql` y `005_subscription_payments.sql` en orden (la `001` solo aplica a bases creadas antes de que el contenido dejara de traducirse). Conservan los datos actuales. La segunda crea el registro temporal de intentos de inicio de sesión, la tercera añade el idioma de cada cuenta, la cuarta permite al rol de producción actualizar el plan del lector y la quinta crea el historial de pagos de suscripción, el estado *reembolsado* de la pauta y deja sin plan a anunciantes y administradores. En Windows, usa `Copy-Item backend/.env.example backend/.env` y ajusta la ruta a `psql.exe` si PostgreSQL no está en el PATH.
 
 ### Cuentas de prueba
 
@@ -175,8 +175,8 @@ Para actualizar una base existente, ejecuta las migraciones `002_login_rate_limi
 
 | Perfil | Correo | Plan |
 | --- | --- | --- |
-| Administrador | `admin@globalnews.com` | Max |
-| Cliente Publicitario | `anunciante@globalnews.com` | Pro |
+| Administrador | `admin@globalnews.com` | Sin plan |
+| Cliente Publicitario | `anunciante@globalnews.com` | Sin plan (paga cada paquete) |
 | Cliente (lector) | `lector@globalnews.com` | Free |
 
 En la [demostración publicada](https://globalnews-wirobi.vercel.app/) puedes entrar con las cuentas de **Cliente (lector)** y **Cliente Publicitario** de la tabla, con la misma contraseña. La cuenta de administrador no es pública, para que nadie modifique el contenido de la demostración; para ver ese perfil, ejecuta el proyecto en local o consulta las capturas del [manual de usuario](docs/Manual-de-usuario-GlobalNews.pdf). En tu propia instancia, crea el administrador con tu contraseña como indica la [guía de despliegue](docs/despliegue.md).
@@ -198,7 +198,7 @@ Con `npm run dev`, el frontend queda en `http://localhost:5173` y la API en `htt
 
 ### Pruebas de integración
 
-`backend/tests/api.test.ts` recorre la API real contra PostgreSQL con `node:test`. Incluye autenticación, cambios de rol con sesión activa, límite concurrente, CRUD, búsqueda, planes y pauta. Usa una base de pruebas con nombre terminado en `_test` y deja `DATABASE_URL` sin configurar en el entorno y en `backend/.env`.
+`backend/tests/api.test.ts` recorre la API real contra PostgreSQL con `node:test`. Incluye autenticación, cambios de rol con sesión activa, límite concurrente, CRUD, búsqueda, planes con pago simulado, cambio de plan y pauta con reembolso (35 pruebas). Usa una base de pruebas con nombre terminado en `_test` y deja `DATABASE_URL` sin configurar en el entorno y en `backend/.env`.
 
 ```bash
 createdb -U postgres globalnews_test
@@ -228,11 +228,13 @@ Las respuestas de error incluyen `error.message`. Cuando hay errores de validaci
 
 | Método y ruta | Acceso | Descripción |
 | --- | --- | --- |
-| `POST /api/auth/register` | Público | Crea una cuenta de Cliente o Publicitario con un plan y abre sesión |
+| `POST /api/auth/register` | Público | Crea una cuenta de Cliente (con plan; Pro y Max exigen tarjeta y registran el pago en la misma transacción) o de Publicitario (sin plan) y abre sesión |
 | `POST /api/auth/login` | Público | Inicia sesión. Al exceder el límite devuelve 429 con `Retry-After` |
 | `POST /api/auth/logout` | Público | Cierra la sesión |
 | `GET /api/auth/me` | Con sesión | Usuario actual |
 | `PATCH /api/auth/language` | Con sesión | Guarda el idioma de la cuenta (`es` o `en`) |
+| `PATCH /api/auth/plan` | Cliente | Cambia el plan del lector. Mejorar exige tarjeta y registra el pago; responde 409 si sus noticias guardadas no caben en el nuevo plan |
+| `GET /api/auth/payments` | Cliente | Historial de pagos de la suscripción (solo últimos 4 dígitos) |
 | `GET /api/plans` | Público | Planes de suscripción |
 | `GET /api/saved` | Cliente | Noticias guardadas del lector |
 | `PUT /api/saved/:id` | Cliente | Guarda una noticia (403 en Free, 409 al llegar al tope del plan) |
@@ -246,7 +248,7 @@ Las respuestas de error incluyen `error.message`. Cuando hay errores de validaci
 | `POST /api/ads` | Publicitario | Crea el anuncio y su pago en una transacción (estado *pendiente*) |
 | `GET /api/ads/mine` | Publicitario | Anuncios propios con su estado |
 | `GET /api/ads/pending` | Administrador | Pauta por revisar |
-| `PATCH /api/ads/:id/review` | Administrador | Aprueba o rechaza un anuncio pendiente |
+| `PATCH /api/ads/:id/review` | Administrador | Aprueba o rechaza un anuncio pendiente; al rechazar, el pago queda reembolsado |
 | `GET /api/ads/approved` | Público | Pauta aprobada y vigente (sección "Patrocinado") |
 
 ---
