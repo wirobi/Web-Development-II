@@ -30,7 +30,7 @@ Es el proyecto final del curso **Programación en Ambiente Web II (ISW-621)** de
 
 ## Dale un vistazo al proyecto
 
-Puedes ver nuestro proyecto aquí: [GlobalNews en Vercel](https://globalnews-wirobi.vercel.app/)
+Puedes ver nuestro proyecto aquí: <https://globalnews-wirobi.vercel.app/>
 
 ---
 
