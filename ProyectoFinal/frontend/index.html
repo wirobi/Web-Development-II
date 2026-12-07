@@ -5,6 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="GlobalNews: noticias por categoría, búsqueda por palabras clave y widgets informativos." />
     <title>GlobalNews</title>
+    <!-- Se aplican las preferencias antes de montar React para evitar un destello con el tema predeterminado. -->
+    <script>
+      (function () {
+        var lang = localStorage.getItem("globalnews-lang");
+        if (lang !== "es" && lang !== "en") lang = navigator.language.toLowerCase().indexOf("en") === 0 ? "en" : "es";
+        document.documentElement.lang = lang;
+        var saved = localStorage.getItem("globalnews-theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        try {
+          var a = JSON.parse(localStorage.getItem("globalnews-a11y") || "{}");
+          document.documentElement.dataset.reduce = String(!!a.reduceEffects);
+          document.documentElement.dataset.text = a.textSize || "normal";
+          document.documentElement.dataset.underline = String(!!a.underlineLinks);
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

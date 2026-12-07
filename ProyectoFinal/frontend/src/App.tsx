@@ -1,23 +1,56 @@
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { SavedProvider } from './context/SavedContext';
+import { ToastProvider } from './context/ToastContext';
+import { AdminLayout } from './layouts/AdminLayout';
+import { Layout } from './layouts/Layout';
+import AdminAdsPage from './pages/admin/AdminAdsPage';
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
+import AdminNewsPage from './pages/admin/AdminNewsPage';
+import NewsFormPage from './pages/admin/NewsFormPage';
+import AdvertiserPage from './pages/AdvertiserPage';
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import NewsDetailPage from './pages/NewsDetailPage';
+import NotFoundPage from './pages/NotFoundPage';
+import RegisterPage from './pages/RegisterPage';
+import SavedPage from './pages/SavedPage';
 
-type ApiStatus = 'checking' | 'ok' | 'error';
-
-// Pantalla temporal: solo confirma que el frontend, el proxy y la API están conectados.
 export default function App() {
-  const [status, setStatus] = useState<ApiStatus>('checking');
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => setStatus(res.ok ? 'ok' : 'error'))
-      .catch(() => setStatus('error'));
-  }, []);
-
   return (
-    <main className="grid min-h-dvh place-items-center bg-slate-50 p-6 text-slate-900">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold tracking-tight">GlobalNews</h1>
-        <p className="mt-2 text-slate-600">Entorno listo. Estado de la API: {status}</p>
-      </div>
-    </main>
+    <BrowserRouter>
+      <ToastProvider>
+      <SavedProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<HomePage />} />
+          <Route path="noticias/:id" element={<NewsDetailPage />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="registro" element={<RegisterPage />} />
+
+          <Route element={<ProtectedRoute roles={['cliente']} />}>
+            <Route path="guardadas" element={<SavedPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute roles={['publicitario']} />}>
+            <Route path="anunciante" element={<AdvertiserPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute roles={['admin']} />}>
+            <Route path="admin" element={<AdminLayout />}>
+              <Route path="noticias" element={<AdminNewsPage />} />
+              <Route path="noticias/nueva" element={<NewsFormPage />} />
+              <Route path="noticias/:id/editar" element={<NewsFormPage />} />
+              <Route path="categorias" element={<AdminCategoriesPage />} />
+              <Route path="pauta" element={<AdminAdsPage />} />
+            </Route>
+          </Route>
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+      </SavedProvider>
+      </ToastProvider>
+    </BrowserRouter>
   );
 }

@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Tokens de marca exportados de Figma ("Proyecto Final Web II", colección Color). */
+/* Las utilidades de Tailwind apuntan a variables CSS para adaptarse al tema activo en tiempo de ejecución. */
 :root {
   --gn-bg-page: #f6f7fb;
   --gn-bg-surface: #ffffff;
@@ -78,7 +78,6 @@
   --gn-hero-to: #14234a;
 }
 
-/* Utilidades de Tailwind: bg-page, bg-surface, text-ink, border-line, bg-brand, etc. */
 @theme inline {
   --color-page: var(--gn-bg-page);
   --color-surface: var(--gn-bg-surface);
@@ -133,10 +132,14 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Foco visible solo con teclado: anillo de 2 px con separación de 2 px. */
 :focus-visible {
   outline: 2px solid var(--gn-brand);
   outline-offset: 2px;
+}
+
+/* El contorno se oculta solo en el contenedor que recibe el foco al navegar. */
+main[tabindex='-1']:focus-visible {
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -147,3 +150,126 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Al recorrer media pista, la copia queda alineada con el inicio del recorrido. */
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.ticker__track {
+  animation: ticker-scroll 70s linear infinite;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+.rise-in {
+  animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.page-enter {
+  animation: page-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes toast-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+.toast-in {
+  animation: toast-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.toast-timer {
+  animation: toast-timer linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-in,
+  .toast-timer {
+    animation: none;
+  }
+  .page-enter {
+    animation: none;
+  }
+  .ticker__track {
+    animation: none;
+  }
+  .rise-in {
+    animation: none;
+  }
+}
+
+.globi { display: block; overflow: visible; filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.9)); }
+.globi__body { animation: globi-breathe 3.2s ease-in-out infinite; }
+.globi__eyes { animation: globi-blink 5s infinite; transform-box: fill-box; transform-origin: center; }
+.globi__paper, .globi__head, .globi__pupil { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s; }
+.globi__head { transform-box: fill-box; transform-origin: 50% 100%; }
+.globi__smile-wide { opacity: 0; }
+
+.globi-host:hover .globi__paper, .globi-host:focus-visible .globi__paper { transform: translateY(-14px); }
+.globi-host:hover .globi__head, .globi-host:focus-visible .globi__head { transform: rotate(5deg); }
+.globi-host:hover .globi__pupil, .globi-host:focus-visible .globi__pupil { transform: translate(7px, -5px); }
+.globi-host:hover .globi__smile, .globi-host:focus-visible .globi__smile { opacity: 0; }
+.globi-host:hover .globi__smile-wide, .globi-host:focus-visible .globi__smile-wide { opacity: 1; }
+
+@keyframes globi-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes globi-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+
+.breaking__track { animation: ticker-scroll 90s linear infinite; }
+.breaking__window { mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+
+@keyframes live-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(1.6); } }
+.live-dot { animation: live-pulse 1.4s ease-in-out infinite; }
+
+.theme-toggle svg { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.theme-toggle__sun, .theme-toggle__moon { transform-box: fill-box; transform-origin: center; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s; }
+[data-theme='dark'] .theme-toggle__sun { opacity: 0; transform: scale(0.3) rotate(-90deg); }
+[data-theme='light'] .theme-toggle__moon { opacity: 0; transform: scale(0.3) rotate(90deg); }
+.theme-toggle__moon { position: absolute; }
+.theme-toggle:hover svg { transform: rotate(18deg); }
+
+.a11y-panel { animation: rise-in 0.25s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: bottom right; }
+
+html[data-text='large'] { font-size: 112.5%; }
+html[data-text='xlarge'] { font-size: 125%; }
+html[data-underline='true'] a:not([role='button']) { text-decoration: underline; text-underline-offset: 3px; }
+html[data-reduce='true'] *, html[data-reduce='true'] *::before, html[data-reduce='true'] *::after {
+  animation: none !important;
+  backdrop-filter: none !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .globi__foot, .globi__paper, .globi__body, .globi__eyes, .breaking__track, .live-dot { animation: none; }
+}
+
+/* Los valores de GlobiSeat se traducen a desplazamientos pequeños para mantener las pupilas dentro de los ojos. */
+.globi-seat .globi__pupil { transform: translate(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 5px)); transition: transform 0.12s linear; }
+.globi-host.globi-seat:hover .globi__pupil, .globi-host.globi-seat:focus-visible .globi__pupil { transform: translate(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 5px - 2px)); }
+.globi-seat .globi__paper { animation: globi-read 7s ease-in-out infinite; }
+.globi-seat:hover .globi__paper, .globi-seat:focus-visible .globi__paper { animation: none; }
+.globi-bubble { opacity: 0; transform: translateY(6px) scale(0.9); transform-origin: right center; transition: opacity 0.2s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: none; }
+.globi-seat:hover .globi-bubble, .globi-seat:focus-visible .globi-bubble { opacity: 1; transform: none; }
+.globi-seat:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@keyframes globi-read { 0%, 80%, 100% { transform: translateY(0); } 86% { transform: translateY(-9px); } 92% { transform: translateY(0); } 96% { transform: translateY(-5px); } }
+
+.globi-seat .globi__body { animation: none; }
+.globi-seat .globi__foot { transform-box: fill-box; transform-origin: 50% 0; animation: globi-swing 3.4s ease-in-out infinite alternate; }
+.globi-seat .globi__foot--r { animation-delay: -1.7s; }
+.globi-seat:hover .globi__foot, .globi-seat:focus-visible .globi__foot { animation-duration: 0.7s; }
+@keyframes globi-swing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
