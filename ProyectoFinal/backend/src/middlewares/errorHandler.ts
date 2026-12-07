@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from 'express';
 import { DatabaseError } from 'pg';
+import { langOf, translate } from '../i18n/messages.js';
 import { HttpError } from '../utils/httpError.js';
 
 interface ErrorBody {
@@ -7,11 +8,10 @@ interface ErrorBody {
   details?: Record<string, string[]>;
 }
 
-// Errores de body-parser (JSON mal formado o demasiado grande) traen un `type`.
 const hasType = (err: unknown): err is { type: string } =>
   typeof err === 'object' && err !== null && 'type' in err && typeof err.type === 'string';
 
-// Traduce los códigos de PostgreSQL a errores HTTP. Devuelve null si no los reconoce.
+// Traduce códigos SQLSTATE de PostgreSQL a errores HTTP sin exponer el detalle interno.
 const fromDatabase = (err: DatabaseError): HttpError | null => {
   switch (err.code) {
     case '23505':
@@ -22,6 +22,8 @@ const fromDatabase = (err: DatabaseError): HttpError | null => {
     case '23514':
     case '23502':
     case '22P02':
+    case '22003':
+    case '22001':
       return new HttpError(400, 'Los datos enviados no son válidos');
     default:
       return null;
@@ -38,21 +40,24 @@ const normalize = (err: unknown): HttpError | null => {
   return null;
 };
 
-// Único punto donde se responde un error. Los inesperados nunca exponen detalle interno.
-export const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, next) => {
+export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) => {
+  // Con la respuesta ya iniciada solo se puede delegar en el manejador por defecto de Express.
   if (res.headersSent) {
     next(err);
     return;
   }
 
+  const lang = langOf(req);
   const known = normalize(err);
   if (!known) {
     console.error('Error inesperado:', err);
-    res.status(500).json({ error: { message: 'Error interno del servidor' } satisfies ErrorBody });
+    res.status(500).json({ error: { message: translate('Error interno del servidor', lang) } satisfies ErrorBody });
     return;
   }
 
-  const error: ErrorBody = { message: known.message };
-  if (known.details) error.details = known.details;
+  const error: ErrorBody = { message: translate(known.message, lang) };
+  if (known.details) {
+    error.details = Object.fromEntries(Object.entries(known.details).map(([field, list]) => [field, list.map((m) => translate(m, lang))]));
+  }
   res.status(known.status).json({ error });
 };

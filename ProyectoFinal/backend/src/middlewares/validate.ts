@@ -1,26 +1,29 @@
 import type { RequestHandler } from 'express';
 import { z } from 'zod';
+import { langOf } from '../i18n/messages.js';
 import { HttpError } from '../utils/httpError.js';
 
+// La configuración por petición evita que las validaciones simultáneas compartan el idioma seleccionado.
 z.config(z.locales.es());
+const englishDefaults = z.locales.en().localeError;
 
 type Part = 'body' | 'params' | 'query';
 type Schemas = Partial<Record<Part, z.ZodType>>;
 
 const PARTS: Part[] = ['body', 'params', 'query'];
 
-// Valida body, params y query con Zod. Si todo es válido, reemplaza cada parte por el dato ya tipado.
 export const validate =
   (schemas: Schemas): RequestHandler =>
   (req, _res, next) => {
     const details: Record<string, string[]> = {};
+    const lang = langOf(req);
     const parsed: Partial<Record<Part, unknown>> = {};
 
     for (const part of PARTS) {
       const schema = schemas[part];
       if (!schema) continue;
 
-      const result = schema.safeParse(req[part]);
+      const result = schema.safeParse(req[part], lang === 'en' ? { error: englishDefaults } : undefined);
       if (result.success) {
         parsed[part] = result.data;
         continue;
@@ -36,7 +39,7 @@ export const validate =
       return;
     }
 
-    // En Express 5 `req.query` es un getter: se redefine en lugar de asignarlo.
+    // Express 5 expone req.query mediante un getter. Redefinirlo permite entregar los valores convertidos por Zod.
     for (const part of PARTS) {
       if (part in parsed) {
         Object.defineProperty(req, part, { value: parsed[part], writable: true, configurable: true, enumerable: true });

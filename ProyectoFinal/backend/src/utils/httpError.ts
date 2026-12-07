@@ -1,4 +1,3 @@
-// Error con código HTTP. Su mensaje es seguro de mostrar al cliente.
 export class HttpError extends Error {
   readonly status: number;
   readonly details: Record<string, string[]> | undefined;

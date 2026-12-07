@@ -1,6 +1,5 @@
--- Esquema de GlobalNews (PostgreSQL). Se puede ejecutar varias veces.
-
-DROP TABLE IF EXISTS payments, ads, ad_packages, news_keywords, keywords,
+-- Solo para desarrollo. El reinicio descarta los datos existentes.
+DROP TABLE IF EXISTS login_rate_limits, saved_news, payments, ads, ad_packages, news_keywords, keywords,
                      news, categories, users, subscription_plans, roles CASCADE;
 
 CREATE TABLE roles (
@@ -8,11 +7,22 @@ CREATE TABLE roles (
   name VARCHAR(30) NOT NULL UNIQUE
 );
 
+CREATE TABLE login_rate_limits (
+  client_key CHAR(64) PRIMARY KEY,
+  attempts INTEGER NOT NULL CHECK (attempts > 0),
+  expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX idx_login_rate_limits_expiry ON login_rate_limits(expires_at);
+
 CREATE TABLE subscription_plans (
   id          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name        VARCHAR(30) NOT NULL UNIQUE,
   price       NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
-  description TEXT NOT NULL
+  description TEXT NOT NULL,
+  -- Un cupo nulo representa un plan sin límite. El valor 0 desactiva el guardado.
+  max_saved   INTEGER CHECK (max_saved >= 0),
+  ad_free     BOOLEAN NOT NULL DEFAULT false
 );
 
 CREATE TABLE users (
@@ -29,26 +39,29 @@ CREATE TABLE categories (
   id          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name        VARCHAR(60) NOT NULL UNIQUE,
   slug        VARCHAR(80) NOT NULL UNIQUE,
-  description TEXT
+  description TEXT,
+  english     JSONB
 );
 
+-- Se protege el historial editorial al impedir que se retiren autores o categorías con noticias asociadas.
 CREATE TABLE news (
   id            INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   title         VARCHAR(200) NOT NULL,
   content       TEXT NOT NULL,
-  image_url     VARCHAR(500),
+  english       JSONB,
+  image_url     VARCHAR(500) NOT NULL,
   category_id   INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
   author_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-  latitude      NUMERIC(9, 6) CHECK (latitude BETWEEN -90 AND 90),
-  longitude     NUMERIC(9, 6) CHECK (longitude BETWEEN -180 AND 180),
+  latitude      NUMERIC(9, 6) NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+  longitude     NUMERIC(9, 6) NOT NULL CHECK (longitude BETWEEN -180 AND 180),
   location_name VARCHAR(150),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CHECK ((latitude IS NULL) = (longitude IS NULL))
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE INDEX idx_news_category ON news(category_id);
 CREATE INDEX idx_news_created_at ON news(created_at DESC);
+CREATE INDEX idx_news_author ON news(author_id);
 
 CREATE TABLE keywords (
   id   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -60,6 +73,18 @@ CREATE TABLE news_keywords (
   keyword_id INTEGER NOT NULL REFERENCES keywords(id) ON DELETE CASCADE,
   PRIMARY KEY (news_id, keyword_id)
 );
+
+CREATE INDEX idx_news_keywords_keyword ON news_keywords(keyword_id);
+
+CREATE TABLE saved_news (
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  news_id    INTEGER NOT NULL REFERENCES news(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, news_id)
+);
+
+-- La llave primaria empieza por user_id: este índice acelera el borrado en cascada desde news.
+CREATE INDEX idx_saved_news_news ON saved_news(news_id);
 
 CREATE TABLE ad_packages (
   id            INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -77,6 +102,7 @@ CREATE TABLE ads (
                 CHECK (type IN ('ficha', 'anuncio', 'publirreportaje')),
   title         VARCHAR(150) NOT NULL,
   content       TEXT NOT NULL,
+  english       JSONB,
   image_url     VARCHAR(500),
   status        VARCHAR(20) NOT NULL DEFAULT 'pendiente'
                 CHECK (status IN ('pendiente', 'aprobada', 'rechazada')),
@@ -87,7 +113,9 @@ CREATE TABLE ads (
 
 CREATE INDEX idx_ads_status ON ads(status);
 CREATE INDEX idx_ads_advertiser ON ads(advertiser_id);
+CREATE INDEX idx_ads_package ON ads(package_id);
 
+-- El pago simulado conserva solo los cuatro dígitos necesarios para identificarlo en la interfaz.
 CREATE TABLE payments (
   id        INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   ad_id     INTEGER NOT NULL UNIQUE REFERENCES ads(id) ON DELETE CASCADE,
