@@ -32,6 +32,8 @@ Es el proyecto final del curso **Programación en Ambiente Web II (ISW-621)** de
 
 Puedes ver nuestro proyecto aquí: <https://globalnews-wirobi.vercel.app/>
 
+Para probar los perfiles de lector y anunciante, usa las cuentas de la sección [Cuentas de prueba](#cuentas-de-prueba).
+
 ---
 
 ## Funcionalidades
@@ -169,13 +171,15 @@ Para actualizar una base existente, ejecuta las migraciones `002_login_rate_limi
 
 ### Cuentas de prueba
 
-Las crea `seed.sql`. Las tres comparten la contraseña `Admin123!` (solo para desarrollo).
+`seed.sql` crea tres cuentas para probar cada perfil en tu entorno local. Comparten la contraseña `Admin123!`, que es solo para desarrollo: no la uses en ningún otro servicio.
 
 | Perfil | Correo | Plan |
 | --- | --- | --- |
 | Administrador | `admin@globalnews.com` | Max |
 | Cliente Publicitario | `anunciante@globalnews.com` | Pro |
 | Cliente (lector) | `lector@globalnews.com` | Free |
+
+En la [demostración publicada](https://globalnews-wirobi.vercel.app/) puedes entrar con las cuentas de **Cliente (lector)** y **Cliente Publicitario** de la tabla, con la misma contraseña. La cuenta de administrador no es pública, para que nadie modifique el contenido de la demostración; para ver ese perfil, ejecuta el proyecto en local o consulta las capturas del [manual de usuario](docs/Manual-de-usuario-GlobalNews.pdf). En tu propia instancia, crea el administrador con tu contraseña como indica la [guía de despliegue](docs/despliegue.md).
 
 Modo desarrollo, con la API y el frontend en paralelo:
 
@@ -228,6 +232,7 @@ Las respuestas de error incluyen `error.message`. Cuando hay errores de validaci
 | `POST /api/auth/login` | Público | Inicia sesión. Al exceder el límite devuelve 429 con `Retry-After` |
 | `POST /api/auth/logout` | Público | Cierra la sesión |
 | `GET /api/auth/me` | Con sesión | Usuario actual |
+| `PATCH /api/auth/language` | Con sesión | Guarda el idioma de la cuenta (`es` o `en`) |
 | `GET /api/plans` | Público | Planes de suscripción |
 | `GET /api/saved` | Cliente | Noticias guardadas del lector |
 | `PUT /api/saved/:id` | Cliente | Guarda una noticia (403 en Free, 409 al llegar al tope del plan) |
