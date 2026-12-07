@@ -51,7 +51,6 @@ export function GlobiSeat() {
     if (!el) return;
     let frame = 0;
     let rest = 0;
-    // Se agrupan los movimientos en un cuadro para evitar actualizaciones de estilo por cada evento.
     const look = (e: PointerEvent) => {
       cancelAnimationFrame(frame);
       window.clearTimeout(rest);
@@ -65,7 +64,6 @@ export function GlobiSeat() {
         el.style.setProperty('--py', String((dy / len) * k));
       });
     };
-    // En pantallas táctiles las pupilas vuelven al centro poco después de soltar el dedo.
     const relax = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') return;
       rest = window.setTimeout(() => {

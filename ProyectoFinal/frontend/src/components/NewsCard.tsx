@@ -11,7 +11,7 @@ const sameDay = (iso: string) => new Date(iso).toDateString() === new Date().toD
 export function NewsCard({ news, index = 0 }: { news: News; index?: number }) {
   const { t } = useI18n();
   const place = news.locationName;
-  const imageFit = news.imageUrl?.includes('/Person_holding_the_OpenAI_icon.jpg/') ? 'contain' : 'cover';
+  const imageFit = news.imageUrl.includes('/Person_holding_the_OpenAI_icon.jpg/') ? 'contain' : 'cover';
   return (
     <article
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
-import { fetchCategories, fetchNews } from '../api/catalog';
+import { fetchCategories } from '../api/categories';
+import { fetchNews } from '../api/news';
 import { Alert } from '../components/Alert';
 import { Button } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
@@ -57,7 +58,7 @@ export default function HomePage() {
   );
   const news = filtered ? results : latest;
 
-  // Los filtros viven en la URL para poder compartir la búsqueda y volver con el botón atrás.
+  // Los filtros viven en la URL para compartir la búsqueda.
   const update = (next: { q?: string; category?: string }) => {
     const merged = { q, category, ...next };
     const clean: Record<string, string> = {};

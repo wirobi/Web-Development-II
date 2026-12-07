@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    // El proxy mantiene las peticiones y la cookie de sesión en el mismo origen durante el desarrollo.
+    // El proxy mantiene la cookie de sesión en el mismo origen.
     proxy: {
       '/api': process.env['API_PROXY'] ?? 'http://localhost:4000',
     },

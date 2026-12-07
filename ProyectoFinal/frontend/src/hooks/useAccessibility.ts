@@ -10,7 +10,6 @@ interface A11yPrefs {
 const KEY = 'globalnews-a11y';
 const DEFAULTS: A11yPrefs = { reduceEffects: false, textSize: 'normal', underlineLinks: false };
 
-// Un JSON dañado en localStorage no debe romper la app: se vuelve a los valores por defecto.
 const read = (): A11yPrefs => {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<A11yPrefs>;
@@ -20,7 +19,6 @@ const read = (): A11yPrefs => {
   }
 };
 
-// Las preferencias se reflejan como atributos data-* en <html> para que el CSS reaccione a ellas.
 export const applyA11y = (p: A11yPrefs) => {
   const root = document.documentElement;
   root.dataset['reduce'] = String(p.reduceEffects);

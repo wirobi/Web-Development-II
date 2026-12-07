@@ -97,7 +97,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const toastsRef = useRef<Toast[]>([]);
   const nextId = useRef(1);
 
-  // La referencia evita que temporizadores y avisos consecutivos operen sobre una lista desactualizada.
+  // La referencia evita operar sobre una lista desactualizada.
   const update = useCallback((next: Toast[]) => {
     toastsRef.current = next;
     setToasts(next);
@@ -123,7 +123,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (toast: Omit<Toast, 'id'>) => {
       const id = nextId.current++;
       update([...toastsRef.current, { ...toast, id }]);
-      // Se usa el cierre normal para resolver las acciones pendientes de los avisos que salen por cupo.
+      // El cierre normal resuelve las acciones pendientes de los avisos desplazados.
       const overflow = toastsRef.current.slice(0, Math.max(0, toastsRef.current.length - MAX_VISIBLE));
       overflow.forEach((item) => finish(item.id, false));
     },

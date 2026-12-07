@@ -3,7 +3,7 @@ import { Outlet, useLocation } from 'react-router';
 import { AccessibilityMenu } from '../components/AccessibilityMenu';
 import { BreakingTicker } from '../components/BreakingTicker';
 import { SESSION_EXPIRED_EVENT } from '../api/client';
-import { fetchNews } from '../api/catalog';
+import { fetchNews } from '../api/news';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useFetch } from '../hooks/useFetch';
@@ -16,6 +16,9 @@ const TITLES: Record<string, Key> = {
   '/': 'title.home',
   '/login': 'title.login',
   '/registro': 'title.register',
+  '/registro/anunciante': 'title.register_adv',
+  '/planes': 'title.plans',
+  '/cuenta': 'title.account',
   '/guardadas': 'title.saved',
   '/anunciante': 'title.advertiser',
   '/admin/noticias': 'title.admin_news',
@@ -36,12 +39,11 @@ export function Layout() {
   const { user, expireSession } = useAuth();
   const { notify } = useToast();
   const { t, lang } = useI18n();
-  // La portada y el cintillo comparten la respuesta sin filtros.
   const latest = useFetch((signal) => fetchNews({}, signal));
 
   useEffect(() => {
     if (!user) return;
-    // Varias peticiones pueden fallar con 401 a la vez: solo la primera cierra la sesión y avisa.
+    // Varias peticiones pueden fallar con 401 a la vez: solo la primera avisa.
     let handled = false;
     const onExpired = () => {
       if (handled) return;
@@ -55,7 +57,7 @@ export function Layout() {
 
   const { pathname, hash } = useLocation();
 
-  // React Router no desplaza hasta los anclajes: con hash (por ejemplo, /registro#planes) se busca la sección.
+  // React Router no desplaza hasta el ancla del hash.
   useEffect(() => {
     const target = hash ? document.getElementById(hash.slice(1)) : null;
     if (target) target.scrollIntoView();
@@ -64,7 +66,7 @@ export function Layout() {
 
   const first = useRef(true);
   useEffect(() => {
-    // Tras cada navegación se actualiza el título y se mueve el foco al contenido (salvo en la primera carga) para lectores de pantalla.
+    // El foco pasa al contenido tras cada navegación, salvo en la primera carga.
     document.title = `${t(titleOf(pathname))} | GlobalNews`;
     if (first.current) {
       first.current = false;
@@ -73,7 +75,7 @@ export function Layout() {
     document.getElementById('contenido')?.focus({ preventScroll: true });
   }, [pathname]);
 
-  // El cambio de idioma no es una navegación y debe respetar el foco actual.
+  // El cambio de idioma actualiza el título sin mover el foco.
   useEffect(() => {
     document.title = `${t(titleOf(pathname))} | GlobalNews`;
   }, [lang, pathname, t]);

@@ -1,6 +1,7 @@
 export type Role = 'cliente' | 'publicitario' | 'admin';
 export type AdType = 'ficha' | 'anuncio' | 'publirreportaje';
 export type AdStatus = 'pendiente' | 'aprobada' | 'rechazada';
+export type PaymentStatus = 'aprobado' | 'rechazado' | 'reembolsado';
 
 export type Language = 'es' | 'en';
 
@@ -37,13 +38,13 @@ export interface News {
   id: number;
   title: string;
   content: string;
-  imageUrl: string | null;
+  imageUrl: string;
   categoryId: number;
   categoryName: string;
   categorySlug: string;
   authorName: string;
-  latitude: number | null;
-  longitude: number | null;
+  latitude: number;
+  longitude: number;
   locationName: string | null;
   keywords: string[];
   createdAt: string;
@@ -53,10 +54,10 @@ export interface News {
 export interface NewsInput {
   title: string;
   content: string;
-  imageUrl: string | null;
+  imageUrl: string;
   categoryId: number;
-  latitude: number | null;
-  longitude: number | null;
+  latitude: number;
+  longitude: number;
   locationName: string | null;
   keywords: string[];
 }
@@ -83,6 +84,7 @@ export interface Ad {
   createdAt: string;
   amount: number | null;
   cardLast4: string | null;
+  paymentStatus: PaymentStatus | null;
 }
 
 export type PublicAd = Pick<Ad, 'id' | 'advertiserName' | 'type' | 'title' | 'content' | 'imageUrl'>;
@@ -93,7 +95,27 @@ export interface AdInput {
   title: string;
   content: string;
   imageUrl: string | null;
-  card: { holder: string; number: string; expiry: string; cvv: string };
+  card: CardInput;
+}
+
+export interface CardInput {
+  holder: string;
+  number: string;
+  expiry: string;
+  cvv: string;
+}
+
+export interface SubscriptionPayment {
+  id: number;
+  planName: string;
+  amount: number;
+  cardLast4: string;
+  paidAt: string;
+}
+
+export interface PlanResult {
+  user: User;
+  payment: SubscriptionPayment | null;
 }
 
 export interface RegisterInput {
@@ -101,6 +123,7 @@ export interface RegisterInput {
   email: string;
   password: string;
   role: 'cliente' | 'publicitario';
-  planId: number;
+  planId: number | null;
   language: Language;
+  card?: CardInput;
 }

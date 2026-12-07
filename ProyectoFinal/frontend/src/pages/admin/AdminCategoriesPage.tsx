@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useOutletContext } from 'react-router';
-import { deleteCategory, fetchCategories, saveCategory } from '../../api/catalog';
+import { deleteCategory, fetchCategories, saveCategory } from '../../api/categories';
 import { errorMessage } from '../../api/client';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';

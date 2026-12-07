@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-// Layout escucha este evento para cerrar la sesión local sin acoplar el cliente HTTP a React.
+// Layout escucha este evento: el cliente HTTP no depende de React.
 export const SESSION_EXPIRED_EVENT = 'gn:session-expired';
 
 interface ErrorBody {
@@ -31,7 +31,6 @@ export async function api<T>(path: string, options: { method?: string; body?: un
     if (options.signal) init.signal = options.signal;
     response = await fetch(`/api${path}`, init);
   } catch (error) {
-    // Se conserva la cancelación para que el consumidor pueda distinguirla de una caída de red.
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new ApiError(0, t('err.connect'));
   }
@@ -41,10 +40,12 @@ export async function api<T>(path: string, options: { method?: string; body?: un
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const body = (data ?? {}) as ErrorBody;
-    if (response.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    if (response.status === 401 && (path === '/auth/plan' || !path.startsWith('/auth/'))) {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    }
     throw new ApiError(response.status, body.error?.message ?? t('err.unexpected'), body.error?.details);
   }
-  // Una respuesta 200 que no es JSON (por ejemplo, el HTML de un despliegue mal configurado) no debe llegar a la vista.
+  // Una respuesta que no es JSON se trata como error.
   if (data === null) throw new ApiError(response.status, t('err.unexpected'));
   return data as T;
 }

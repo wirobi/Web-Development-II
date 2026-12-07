@@ -8,12 +8,9 @@ export function ErrorSummary({ title, errors }: { title: string; errors: FormErr
     ...Object.entries(errors.fields).filter(([, message]) => message).map(([name, message]) => ({ name, message })),
     ...(errors.general ? [{ name: null, message: errors.general }] : []),
   ];
-  // El foco se mueve al resumen solo cuando cambian los mensajes, para que lo anuncien los lectores de pantalla.
-  const signature = items.map((item) => item.message).join('|');
-
   useEffect(() => {
-    if (signature) ref.current?.focus();
-  }, [signature]);
+    ref.current?.focus();
+  }, [errors]);
 
   if (items.length === 0) return null;
 

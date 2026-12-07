@@ -21,7 +21,6 @@ export function Navbar() {
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
-  const onPlans = pathname === '/registro' && hash === '#planes';
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -68,7 +67,7 @@ export function Navbar() {
   };
 
   return (
-    // Solo el color del fondo cambia de opacidad para evitar rasterizar el carrusel animado.
+    // Solo cambia el color del fondo para no rasterizar el carrusel animado.
     <header className={`sticky top-0 z-30 border-b bg-surface transition-[background-color,box-shadow] duration-300 ${scrolled && !open ? 'border-transparent shadow-lg md:bg-surface/85' : 'border-line'}`}>
       <div className="mx-auto flex max-w-[1680px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10">
         <Logo />
@@ -92,16 +91,11 @@ export function Navbar() {
             {t('nav.home')}
           </NavLink>
           {!user && (
-            <Link
-              to="/registro#planes"
-              aria-current={onPlans ? 'page' : undefined}
-              className={`rounded-lg px-3 py-2 text-sm ${onPlans ? 'font-bold text-brand' : 'font-medium text-ink-soft hover:text-ink'}`}
-              onClick={close}
-            >
+            <NavLink to="/planes" className={linkClass} onClick={close}>
               {t('nav.plans')}
-            </Link>
+            </NavLink>
           )}
-          {user?.role === 'cliente' && (
+          {user?.role === 'cliente' && user.maxSaved !== 0 && (
             <NavLink to="/guardadas" className={linkClass} onClick={close}>
               {t('nav.saved')}
             </NavLink>

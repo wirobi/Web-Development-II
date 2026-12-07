@@ -8,11 +8,12 @@ interface Props {
   message: string;
   confirmLabel: string;
   loading?: boolean;
+  tone?: 'danger' | 'primary';
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export function ConfirmDialog({ open, title, message, confirmLabel, loading = false, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ open, title, message, confirmLabel, loading = false, tone = 'danger', onConfirm, onCancel }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const { t } = useI18n();
   const id = useId();
@@ -37,11 +38,11 @@ export function ConfirmDialog({ open, title, message, confirmLabel, loading = fa
     >
       <h2 id={`${id}-title`} className="font-serif text-xl font-bold">{title}</h2>
       <p id={`${id}-message`} className="mt-2 text-sm text-ink-soft">{message}</p>
-      <div className="mt-6 flex justify-end gap-3">
-        <Button variant="secondary" autoFocus onClick={onCancel}>
+      <div className="mt-6 flex flex-wrap justify-end gap-3">
+        <Button variant="secondary" autoFocus disabled={loading} onClick={onCancel}>
           {t('common.cancel')}
         </Button>
-        <Button variant="danger-solid" loading={loading} onClick={onConfirm}>
+        <Button variant={tone === 'danger' ? 'danger-solid' : 'primary'} loading={loading} onClick={onConfirm}>
           {confirmLabel}
         </Button>
       </div>

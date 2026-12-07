@@ -22,12 +22,11 @@ function Cover({ url }: { url: string }) {
 }
 
 export function NewsTicker({ news }: { news: News[] | null }) {
-  // Un tope de portadas mantiene la pista animada por debajo del tamaño máximo de textura de la GPU móvil.
+  // El tope evita superar el tamaño máximo de textura de la GPU móvil.
   const covers = (news ?? []).filter((n) => n.imageUrl).slice(0, MAX_COVERS);
   const trackRef = useMarqueeDuration<HTMLDivElement>(MARQUEE_SPEED.covers, [covers.length]);
   if (covers.length === 0) return null;
 
-  // La lista se duplica para que la animación en bucle no muestre saltos.
   const track = [...covers, ...covers];
   return (
     <div aria-hidden="true" className="pointer-events-none relative -mx-5 -mt-5 mb-4 flex h-36 overflow-hidden sm:-mx-8 sm:-mt-8 sm:mb-5 sm:h-48 md:absolute md:inset-0 md:m-0 md:h-auto">

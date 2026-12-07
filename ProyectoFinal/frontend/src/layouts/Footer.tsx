@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { fetchCategories } from '../api/catalog';
+import { fetchCategories } from '../api/categories';
 import { GlobiMark } from '../components/Globi';
 import { useAuth } from '../context/AuthContext';
 import { ROLE_HOME } from '../config';
@@ -62,7 +62,7 @@ export function Footer() {
           </li>
           {!user && (
             <li>
-              <Link to="/registro#planes" className={linkClass}>
+              <Link to="/planes" className={linkClass}>
                 {t('nav.plans')}
               </Link>
             </li>

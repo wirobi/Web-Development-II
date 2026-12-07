@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-// Las imágenes de Wikimedia siguen el patrón /<ancho>px-<archivo>, lo que permite pedir versiones de distinto tamaño.
+// Wikimedia sirve miniaturas con el patrón /<ancho>px-<archivo>.
 const THUMB = /\/(\d+)px-([^/]+)$/;
 const WIDTHS = [330, 500, 960];
 
@@ -52,7 +52,6 @@ export function NewsImage({ src, className = '', priority = false, sizes = '(min
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
       {...(priority && { fetchPriority: 'high' as const })}
-      // Las fotos verticales se encuadran más arriba para no cortar los rostros.
       onLoad={(e) => setPortrait(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)}
       onError={() => setFailed(true)}
       className={`object-cover ${portrait ? 'object-[50%_32%]' : ''} ${className}`}

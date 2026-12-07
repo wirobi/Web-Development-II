@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { errorMessage } from '../api/client';
-import { fetchSaved, saveNews, unsaveNews } from '../api/saved';
+import { addToSaved, fetchSaved, removeFromSaved } from '../api/saved';
 import type { News } from '../types';
 import { t } from '../i18n';
 import { useAuth } from './AuthContext';
@@ -53,7 +53,7 @@ export function SavedProvider({ children }: { children: ReactNode }) {
 
   const isSaved = useCallback((id: number) => news?.some((item) => item.id === id) ?? false, [news]);
 
-  // Evita que un doble toque envíe dos veces la misma petición y duplique la noticia en la lista.
+  // Evita peticiones duplicadas por doble toque.
   const pending = useRef(new Set<number>());
 
   const toggle = useCallback(
@@ -67,10 +67,10 @@ export function SavedProvider({ children }: { children: ReactNode }) {
       pending.current.add(item.id);
       try {
         if (saved) {
-          await unsaveNews(item.id);
+          await removeFromSaved(item.id);
           setNews((current) => current?.filter((n) => n.id !== item.id) ?? null);
         } else {
-          await saveNews(item.id);
+          await addToSaved(item.id);
           setNews((current) => [item, ...(current ?? [])]);
           notify({ tone: 'success', title: t('save.saved_title'), message: t('save.saved_msg') });
         }

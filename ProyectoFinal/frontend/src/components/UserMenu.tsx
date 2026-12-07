@@ -1,10 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { errorMessage } from '../api/client';
 import { ROLE_HOME } from '../config';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
-import { LanguageSwitcher } from './LanguageSwitcher';
 import { useI18n } from '../i18n/useI18n';
 import type { User } from '../types';
 import { initialsOf } from '../utils/format';
@@ -20,8 +16,6 @@ interface Props {
 
 export function UserMenu({ user, onLogout, onNavigate }: Props) {
   const { t } = useI18n();
-  const { changeLanguage } = useAuth();
-  const { notify } = useToast();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -74,7 +68,7 @@ export function UserMenu({ user, onLogout, onNavigate }: Props) {
           id={panelId}
           role="group"
           aria-label={t('user.menu')}
-          className="page-enter absolute left-0 top-full z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] origin-top rounded-xl border border-line bg-surface p-2 shadow-xl md:left-auto md:right-0"
+          className="page-enter absolute left-0 top-full z-40 mt-2 w-64 max-w-[calc(100vw-2rem)] origin-top rounded-xl border border-line bg-surface p-2 shadow-xl md:left-auto md:right-0"
         >
           <div className="flex items-center gap-3 px-3 py-3">
             <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-base font-bold text-on-brand">
@@ -86,28 +80,22 @@ export function UserMenu({ user, onLogout, onNavigate }: Props) {
             </div>
           </div>
 
-          <dl className="mx-3 mb-2 grid grid-cols-2 gap-2 rounded-lg bg-brand-soft p-3 text-xs">
-            <div>
-              <dt className="text-ink-soft">{t('user.role')}</dt>
-              <dd className="mt-0.5 font-bold text-ink">{t(`role.${user.role}` as const)}</dd>
-            </div>
-            <div>
-              <dt className="text-ink-soft">{t('user.plan')}</dt>
-              <dd className="mt-0.5 font-bold text-ink">{user.planName ?? t('user.no_plan')}</dd>
-            </div>
-          </dl>
+          <div role="separator" className="my-1 border-t border-line" />
 
-          <div className="mx-3 mb-2 flex items-center justify-between gap-3">
-            <span className="text-xs text-ink-soft">{t('user.language')}</span>
-            <LanguageSwitcher
-              className=""
-              onSelect={(language) =>
-                changeLanguage(language).catch((error: unknown) =>
-                  notify({ tone: 'error', title: t('lang.error'), message: errorMessage(error) }),
-                )
-              }
-            />
-          </div>
+          <Link
+            to="/cuenta"
+            className={itemClass}
+            onClick={() => {
+              setOpen(false);
+              onNavigate?.();
+            }}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 text-ink-soft" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21a8 8 0 0 1 16 0" />
+            </svg>
+            {t('user.settings')}
+          </Link>
 
           {user.role !== 'cliente' && (
             <Link
@@ -128,7 +116,7 @@ export function UserMenu({ user, onLogout, onNavigate }: Props) {
             </Link>
           )}
 
-          <div role="separator" className="my-2 border-t border-line" />
+          <div role="separator" className="my-1 border-t border-line" />
 
           <button
             type="button"

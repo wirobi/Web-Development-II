@@ -1,6 +1,6 @@
 import { getLocale } from '../i18n';
 
-// Los formateadores dependen del idioma activo, por eso se crean al usarlos (Intl guarda en caché internamente).
+// Se crean al usarlos porque dependen del idioma activo.
 export const formatDate = (iso: string) =>
   new Intl.DateTimeFormat(getLocale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 export const formatDateTime = (iso: string) =>

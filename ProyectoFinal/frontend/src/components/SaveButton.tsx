@@ -11,11 +11,10 @@ interface Props {
 export function SaveButton({ news, showLabel = false, className = '' }: Props) {
   const { enabled, isSaved, toggle, limit } = useSaved();
   const { t } = useI18n();
-  if (!enabled) return null;
+  if (!enabled || limit === 0) return null;
 
   const saved = isSaved(news.id);
-  const locked = limit === 0;
-  const label = saved ? t('save.remove') : locked ? t('save.locked') : t('save.save');
+  const label = t(saved ? 'save.remove' : 'save.save');
 
   return (
     <button

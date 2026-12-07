@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
-import { fetchCategories, fetchNewsById, saveNews } from '../../api/catalog';
+import { fetchCategories } from '../../api/categories';
+import { fetchNewsById, saveNews } from '../../api/news';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { ErrorSummary } from '../../components/ErrorSummary';
@@ -51,11 +52,11 @@ export default function NewsFormPage() {
     setForm({
       title: news.title,
       content: news.content,
-      imageUrl: news.imageUrl ?? '',
+      imageUrl: news.imageUrl,
       categoryId: String(news.categoryId),
       locationName: news.locationName ?? '',
       keywords: news.keywords.join(', '),
-      point: news.latitude !== null && news.longitude !== null ? { latitude: news.latitude, longitude: news.longitude } : null,
+      point: { latitude: news.latitude, longitude: news.longitude },
     });
   }, [existing.data]);
 
@@ -68,9 +69,10 @@ export default function NewsFormPage() {
     if (form.title.trim().length < 5) fields['title'] = t('val.title5');
     if (form.content.trim().length < 20) fields['content'] = t('val.content20');
     if (!form.categoryId) fields['categoryId'] = t('val.category');
-    if (!form.point) fields['latitude'] = t('form.map_hint');
+    const { point } = form;
+    if (!point) fields['latitude'] = t('form.map_hint');
     if (!form.imageUrl.trim()) fields['imageUrl'] = t('form.image_hint');
-    if (Object.keys(fields).length > 0) {
+    if (Object.keys(fields).length > 0 || !point) {
       setErrors({ fields, general: null });
       return;
     }
@@ -81,10 +83,10 @@ export default function NewsFormPage() {
         {
           title: form.title,
           content: form.content,
-          imageUrl: form.imageUrl.trim() || null,
+          imageUrl: form.imageUrl.trim(),
           categoryId: Number(form.categoryId),
-          latitude: form.point?.latitude ?? null,
-          longitude: form.point?.longitude ?? null,
+          latitude: point.latitude,
+          longitude: point.longitude,
           locationName: form.locationName.trim() || null,
           keywords: parseKeywords(form.keywords),
         },

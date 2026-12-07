@@ -104,8 +104,8 @@ export default function AdminAdsPage() {
       <ConfirmDialog
         open={rejecting !== null}
         title={t('adm_ads.confirm_title')}
-        message={rejecting ? t('adm_ads.confirm_msg', { title: rejecting.title }) : ''}
-        confirmLabel={t('adm_ads.reject')}
+        message={rejecting ? t('adm_ads.confirm_msg', { title: rejecting.title, amount: formatMoney(rejecting.amount ?? 0) }) : ''}
+        confirmLabel={t('adm_ads.reject_refund')}
         loading={busyId !== null}
         onConfirm={() => rejecting && review(rejecting.id, 'rechazada')}
         onCancel={() => setRejecting(null)}

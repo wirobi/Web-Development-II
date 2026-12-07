@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router';
-import { fetchNewsById } from '../api/catalog';
+import { fetchNewsById } from '../api/news';
 import { Alert } from '../components/Alert';
 import { CategoryBadge } from '../components/Badge';
 import { buttonClasses } from '../components/Button';
@@ -54,7 +54,7 @@ export default function NewsDetailPage() {
         <SaveButton news={news} showLabel className="ml-auto" />
       </div>
       <h1 className="mt-3 font-serif text-3xl font-bold leading-tight text-ink sm:text-4xl">{title}</h1>
-      {news.imageUrl && <NewsImage src={news.imageUrl} fit="contain" className="mt-6 h-64 w-full rounded-xl sm:h-[28rem]" />}
+      <NewsImage src={news.imageUrl} fit="contain" className="mt-6 h-64 w-full rounded-xl sm:h-[28rem]" />
 
       <div className="mt-6 space-y-4 text-lg leading-relaxed text-ink">
         {news.content.split(/\n+/).map((paragraph, index) => (
@@ -74,18 +74,16 @@ export default function NewsDetailPage() {
         </ul>
       )}
 
-      {news.latitude !== null && news.longitude !== null && (
-        <section className="mt-8" aria-labelledby="ubicacion">
-          <h2 id="ubicacion" className="font-serif text-xl font-bold text-ink">
-            {place ? t('news.where_named', { place }) : t('news.where')}
-          </h2>
-          <div className="mt-3">
-            <Suspense fallback={<Skeleton className="h-72" />}>
-              <MapView latitude={news.latitude} longitude={news.longitude} label={place ?? title} />
-            </Suspense>
-          </div>
-        </section>
-      )}
+      <section className="mt-8" aria-labelledby="ubicacion">
+        <h2 id="ubicacion" className="font-serif text-xl font-bold text-ink">
+          {place ? t('news.where_named', { place }) : t('news.where')}
+        </h2>
+        <div className="mt-3">
+          <Suspense fallback={<Skeleton className="h-72" />}>
+            <MapView latitude={news.latitude} longitude={news.longitude} label={place ?? title} />
+          </Suspense>
+        </div>
+      </section>
     </article>
   );
 }

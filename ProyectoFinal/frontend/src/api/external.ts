@@ -18,14 +18,13 @@ export async function fetchWeather(signal?: AbortSignal): Promise<WeatherData> {
     `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
     '&current=temperature_2m,wind_speed_10m,weather_code';
   try {
-    const response = await fetch(url, signal ? { signal } : {});
+    const response = await fetch(url, { signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = (await response.json()) as {
       current: { temperature_2m: number; wind_speed_10m: number; weather_code: number };
     };
     return { temperature: data.current.temperature_2m, windSpeed: data.current.wind_speed_10m, code: data.current.weather_code };
   } catch (error) {
-    // Si la causa es una cancelación (desmontaje del componente) no se reporta como error.
     if (signal?.aborted) throw error;
     throw new Error(t('err.weather'));
   }
@@ -33,7 +32,7 @@ export async function fetchWeather(signal?: AbortSignal): Promise<WeatherData> {
 
 export async function fetchExchange(signal?: AbortSignal): Promise<ExchangeData> {
   try {
-    const response = await fetch('https://open.er-api.com/v6/latest/USD', signal ? { signal } : {});
+    const response = await fetch('https://open.er-api.com/v6/latest/USD', { signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = (await response.json()) as { result: string; rates: Record<string, number>; time_last_update_utc: string };
     const rate = data.rates['CRC'];

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
-import { deleteNews } from '../../api/catalog';
+import { deleteNews } from '../../api/news';
 import { errorMessage } from '../../api/client';
 import { Alert } from '../../components/Alert';
 import { CategoryBadge } from '../../components/Badge';
@@ -22,7 +22,7 @@ export default function AdminNewsPage() {
   const [hidden, setHidden] = useState<number[]>([]);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  // La noticia se oculta de inmediato y se borra al cerrar o vencer el aviso, de modo que pueda recuperarse al deshacer.
+  // El borrado real ocurre al cerrar el aviso, para permitir deshacer.
   const confirmDelete = () => {
     if (!target) return;
     const item = target;

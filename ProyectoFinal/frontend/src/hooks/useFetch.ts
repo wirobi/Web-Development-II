@@ -8,7 +8,7 @@ export interface FetchState<T> {
   reload: () => void;
 }
 
-// Los resultados de peticiones canceladas se descartan para que una respuesta tardía no reemplace la vigente.
+// Se descartan respuestas canceladas para que una tardía no reemplace la vigente.
 export function useFetch<T>(fetcher: (signal: AbortSignal) => Promise<T>, deps: unknown[] = []): FetchState<T> {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);

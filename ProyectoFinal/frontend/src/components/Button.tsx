@@ -19,13 +19,30 @@ export const buttonClasses = (variant: ButtonVariant = 'primary') => `${BASE} ${
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   loading?: boolean;
+  loadingLabel?: string;
 }
 
-export function Button({ variant = 'primary', loading = false, disabled, children, className = '', ...rest }: Props) {
+export function Spinner({ className = 'size-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} animate-spin motion-reduce:animate-none`} fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.3" strokeWidth="3" />
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function Button({ variant = 'primary', loading = false, loadingLabel, disabled, children, className = '', ...rest }: Props) {
   const { t } = useI18n();
   return (
-    <button className={`${buttonClasses(variant)} ${className}`} disabled={disabled || loading} {...rest}>
-      {loading ? t('common.processing') : children}
+    <button className={`${buttonClasses(variant)} ${className}`} disabled={disabled || loading} aria-busy={loading || undefined} {...rest}>
+      {loading ? (
+        <>
+          <Spinner />
+          {loadingLabel ?? t('common.processing')}
+        </>
+      ) : (
+        children
+      )}
     </button>
   );
 }

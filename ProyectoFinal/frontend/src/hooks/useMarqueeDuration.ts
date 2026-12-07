@@ -2,8 +2,8 @@ import { useLayoutEffect, useRef } from 'react';
 
 export const MARQUEE_SPEED = { headlines: 60, covers: 30 } as const;
 
-// Se mide una sola copia de la pista para mantener la velocidad aunque cambie el ancho de los titulares.
-// La animación se pausa fuera de pantalla para no recomponer capas que el usuario no ve.
+// Se mide una sola copia para mantener la velocidad con cualquier ancho.
+// Fuera de pantalla se pausa para no recomponer capas.
 export function useMarqueeDuration<T extends HTMLElement>(speed: number, deps: unknown[]) {
   const ref = useRef<T>(null);
   useLayoutEffect(() => {

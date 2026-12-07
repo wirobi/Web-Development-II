@@ -2,15 +2,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import * as authApi from '../api/auth';
 import { ApiError } from '../api/client';
 import { getLang, setLang } from '../i18n';
-import type { Language, RegisterInput, User } from '../types';
+import type { CardInput, Language, PlanResult, RegisterInput, User } from '../types';
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
-  register: (data: RegisterInput) => Promise<User>;
+  register: (data: RegisterInput) => Promise<PlanResult>;
   logout: () => Promise<void>;
   changeLanguage: (language: Language) => Promise<void>;
+  changePlan: (planId: number, card?: CardInput) => Promise<PlanResult>;
   expireSession: () => void;
 }
 
@@ -20,7 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Recupera la sesión al cargar la app; un 401 solo significa que no hay sesión iniciada.
+  // Un 401 aquí solo indica que no hay sesión.
   useEffect(() => {
     authApi
       .fetchMe()
@@ -43,8 +44,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (data: RegisterInput) => {
     const created = await authApi.register(data);
-    setLang(created.language);
-    setUser(created);
+    setLang(created.user.language);
+    setUser(created.user);
     return created;
   }, []);
 
@@ -53,7 +54,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
-  // La interfaz cambia al instante y se revierte si el servidor no guarda la preferencia.
   const changeLanguage = useCallback(async (language: Language) => {
     const previous = getLang();
     setLang(language);
@@ -65,11 +65,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const changePlan = useCallback(async (planId: number, card?: CardInput) => {
+    const result = await authApi.updatePlan(planId, card);
+    setUser(result.user);
+    return result;
+  }, []);
+
   const expireSession = useCallback(() => setUser(null), []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, changeLanguage, expireSession }),
-    [user, loading, login, register, logout, changeLanguage, expireSession],
+    () => ({ user, loading, login, register, logout, changeLanguage, changePlan, expireSession }),
+    [user, loading, login, register, logout, changeLanguage, changePlan, expireSession],
   );
   return <AuthContext value={value}>{children}</AuthContext>;
 }

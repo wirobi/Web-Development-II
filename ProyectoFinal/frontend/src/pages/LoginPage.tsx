@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { Alert } from '../components/Alert';
 import { Button } from '../components/Button';
 import { ErrorSummary } from '../components/ErrorSummary';
-import { TextField } from '../components/Field';
+import { PasswordField, TextField } from '../components/Field';
 import { canVisit, ROLE_HOME } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -64,7 +64,7 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4 rounded-xl border border-line bg-surface p-6">
         <ErrorSummary title={t('login.summary')} errors={errors} />
         <TextField name="email" label={t('login.email')} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.fields['email']} />
-        <TextField name="password" label={t('login.password')} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.fields['password']} />
+        <PasswordField name="password" label={t('login.password')} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.fields['password']} />
         <Button type="submit" loading={sending} className="w-full">
           {t('login.submit')}
         </Button>

@@ -1,15 +1,15 @@
-import type { Lang } from '../i18n';
+import type { Language } from '../types';
 import { useI18n } from '../i18n/useI18n';
 
-const OPTIONS: { code: Lang; label: string; native: string }[] = [
+const OPTIONS: { code: Language; label: string; native: string }[] = [
   { code: 'es', label: 'ES', native: 'Español' },
   { code: 'en', label: 'EN', native: 'English' },
 ];
 
-// Cada opción lleva su atributo lang para que los lectores de pantalla pronuncien el nombre en su idioma.
+// El atributo lang de cada opción permite a los lectores de pantalla pronunciarla bien.
 interface Props {
-  // Las cuentas guardan el idioma en el servidor; los visitantes solo lo cambian en el navegador.
-  onSelect?: (lang: Lang) => void;
+  // Las cuentas guardan el idioma en el servidor.
+  onSelect?: (lang: Language) => void;
   className?: string;
 }
 
@@ -34,7 +34,7 @@ export function LanguageSwitcher({ onSelect, className = 'self-start md:self-aut
             aria-label={option.native}
             title={option.native}
             onClick={() => select(option.code)}
-            className={`min-h-10 min-w-10 rounded-full px-2.5 text-sm font-bold transition-colors ${active ? 'bg-brand text-on-brand' : 'text-ink hover:bg-brand-soft'}`}
+            className={`min-h-11 min-w-11 rounded-full px-2.5 text-sm font-bold transition-colors ${active ? 'bg-brand text-on-brand' : 'text-ink hover:bg-brand-soft'}`}
           >
             {option.label}
           </button>
