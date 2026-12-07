@@ -50,9 +50,11 @@ export function GlobiSeat() {
     const el = ref.current;
     if (!el) return;
     let frame = 0;
+    let rest = 0;
     // Se agrupan los movimientos en un cuadro para evitar actualizaciones de estilo por cada evento.
-    const onMove = (e: MouseEvent) => {
+    const look = (e: PointerEvent) => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(rest);
       frame = requestAnimationFrame(() => {
         const r = el.getBoundingClientRect();
         const dx = e.clientX - (r.left + r.width / 2);
@@ -63,10 +65,25 @@ export function GlobiSeat() {
         el.style.setProperty('--py', String((dy / len) * k));
       });
     };
-    window.addEventListener('mousemove', onMove, { passive: true });
+    // En pantallas táctiles las pupilas vuelven al centro poco después de soltar el dedo.
+    const relax = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') return;
+      rest = window.setTimeout(() => {
+        el.style.setProperty('--px', '0');
+        el.style.setProperty('--py', '0');
+      }, 1200);
+    };
+    window.addEventListener('pointermove', look, { passive: true });
+    window.addEventListener('pointerdown', look, { passive: true });
+    window.addEventListener('pointerup', relax, { passive: true });
+    window.addEventListener('pointercancel', relax, { passive: true });
     return () => {
-      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('pointermove', look);
+      window.removeEventListener('pointerdown', look);
+      window.removeEventListener('pointerup', relax);
+      window.removeEventListener('pointercancel', relax);
       cancelAnimationFrame(frame);
+      window.clearTimeout(rest);
     };
   }, []);
 
@@ -78,7 +95,7 @@ export function GlobiSeat() {
       type="button"
       onClick={goToNews}
       aria-label={t('globi.aria')}
-      className="globi-host globi-seat group absolute -bottom-3.5 right-4 z-10 hidden cursor-pointer rounded-2xl lg:block"
+      className="globi-host globi-seat group absolute -bottom-1 right-1 z-10 cursor-pointer rounded-2xl sm:-bottom-3.5 sm:right-4 [&>svg]:size-14 sm:[&>svg]:size-24 lg:[&>svg]:size-[130px]"
     >
       <span aria-hidden="true" className="globi-bubble absolute -left-32 top-3 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 text-sm font-bold text-slate-900 shadow-lg">
         {t('globi.bubble')}
